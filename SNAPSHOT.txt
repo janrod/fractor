@@ -1,14 +1,14 @@
-Public snapshot of the private repository at 4d863ca282b6c9360650859050152903ddc05dd2.
+Public snapshot of the private repository at fded5abe1950305fd87cdc0ccbe8767810d315d4.
 Dropped 99 recordings; rewrote identity on 963 lines in 339 files; renamed 5 paths.
 Built by scripts/make_public_snapshot.py; the owner's decisions are DECISIONS 2026-12-06 and 2026-12-08.
 Names a dropped recording: docs/ARCHITECTURE.md -> make_public_snapshot.py
 Names a dropped recording: docs/BACKLOG.md -> make_public_snapshot.py
 Names a dropped recording: scripts/bench/archive/notch_diag.py -> bpsk_A2B.wav
-Names a dropped recording: scripts/bench/two_station_bench/genie_span.py -> conf_r2_t0_rx.npy
 Names a dropped recording: scripts/bench/two_station_bench/genie_span.py -> conf_r2_t0_bits.npy
-Names a dropped recording: docs/bench_results/audio_bench_2026-08-20.md -> bpsk_A2B.wav
-Names a dropped recording: docs/bench_results/audio_bench_2026-08-20.md -> rx_bpsk_A2B.wav
+Names a dropped recording: scripts/bench/two_station_bench/genie_span.py -> conf_r2_t0_rx.npy
 Names a dropped recording: docs/bench_results/audio_bench_2026-08-20.md -> tx_bpsk.wav
+Names a dropped recording: docs/bench_results/audio_bench_2026-08-20.md -> rx_bpsk_A2B.wav
+Names a dropped recording: docs/bench_results/audio_bench_2026-08-20.md -> bpsk_A2B.wav
 Names a dropped recording: docs/bench_results/public_snapshot_rehearsal_2026-12-13.md -> test_make_public_snapshot.py
 Names a dropped recording: docs/bench_results/public_snapshot_rehearsal_2026-12-13.md -> make_public_snapshot.py
 Names a dropped recording: docs/archive/backlog_2026-12-21.md -> make_public_snapshot.py

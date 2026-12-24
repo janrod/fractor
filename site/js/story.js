@@ -126,7 +126,7 @@ function renderTimeline() {
 function renderMap() {
   const D = DATA.decodes, cv = document.getElementById('mapCv'), tip = document.getElementById('mapTip');
   const fam = r => (D.rungs[r] || {}).family || 'robust';
-  const filt = { family: 'all', band: 'all' };
+  const filt = { family: 'all', band: 'all', heard: 'all' };
   const bands = [...new Set(D.rows.map(r => r[2]))].sort((a, b) => parseInt(b) - parseInt(a));
   const ctl = document.getElementById('mapCtl');
   const chip = (txt, key, val) => {
@@ -137,6 +137,8 @@ function renderMap() {
   chip('Every rung', 'family', 'all'); chip('Coherent', 'family', 'coherent'); chip('Robust', 'family', 'robust');
   const sp = document.createElement('span'); sp.style.width = '14px'; ctl.appendChild(sp);
   chip('All bands', 'band', 'all'); bands.forEach(b => chip(b.replace(/(\d)m$/, '$1 m'), 'band', b));
+  const sp2 = document.createElement('span'); sp2.style.width = '14px'; ctl.appendChild(sp2);
+  chip('All receivers', 'heard', 'all'); chip('Decoded only', 'heard', 'ok');
 
   // Equirectangular centred on 150°E, so Japan sits mid-map and both oceans show.
   const LON0 = 150;
@@ -194,6 +196,7 @@ function renderMap() {
     D.receivers.forEach((r, i) => {
       const a = by.get(i); if (!a) return;
       const okp = a.ok > 0;
+      if (!okp && filt.heard === 'ok') return;          // the filter hides receivers that decoded nothing
       const path = gc(home, [r.lat, r.lon]), line = path.map(([la, lo]) => proj(la, lo));
       const n = Math.max(2, Math.round(path.length * prog));
       ctx.beginPath(); let px = null;
@@ -216,7 +219,7 @@ function renderMap() {
   function drawFx() {
     const f = fitCanvas(fx, H || Math.round(cv.clientWidth * 0.4)), ctx = f.ctx;
     ctx.clearRect(0, 0, f.w, f.h);
-    const r = D.receivers[selRx]; if (!r || !W) return;
+    const r = D.receivers[selRx]; if (!r || !W || !pts.some(q => q.i === selRx)) return;   // only where the filters show it
     const line = gc(D.home, [r.lat, r.lon], 96).map(([la, lo]) => proj(la, lo));
     ctx.beginPath(); let px = null;
     line.forEach(([x, y], k) => { if (k === 0 || Math.abs(x - px) > W / 2) ctx.moveTo(x, y); else ctx.lineTo(x, y); px = x; });
