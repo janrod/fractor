@@ -130,12 +130,31 @@ def test_site_images_carry_no_camera_metadata():
             assert b"Exif\x00\x00" not in b and b"GPS" not in b, p.name
 
 
-def test_kiwisdr_figure_stays_clear_of_the_cw_id():
-    """The figure and its audio are cut from a capture that also holds the station's CW ID (its callsign)."""
+def test_kiwisdr_clips_stay_clear_of_the_cw_id_and_name_only_places():
+    """Each clip is cut from a capture that also holds the station's CW ID (its callsign) and was recorded on a
+    receiver whose directory name carries its operator's callsign: neither may reach the site."""
     import make_media as mm
 
-    assert not mm._overlaps_id(*mm.IMG_T) and not mm._overlaps_id(*mm.CLIP_T)
-    js = (SITE / "js" / "story.js").read_text()
-    assert f"IMG_T0 = {mm.IMG_T[0]:g}, IMG_T1 = {mm.IMG_T[1]:g}, CLIP_T0 = {mm.CLIP_T[0]:g}" in js
-    with wave.open(str(SITE / "data/audio/kiwi_auckland_2026-11-07.wav")) as w:
-        assert abs(w.getnframes() / w.getframerate() - (mm.CLIP_T[1] - mm.CLIP_T[0])) < 0.01
+    clips = _load("clips.json")
+    assert [c["id"] for c in clips] == [c[0] for c in mm.CLIPS]
+    ladder = {r["rung"] for r in _load("ladder.json")}
+    text = " ".join(p.read_text(errors="replace") for p in TEXT)
+    for c, (cid, _session, rx, img_t, clip_t) in zip(clips, mm.CLIPS):
+        assert abs(c["img_s"] - (img_t[1] - img_t[0])) < 0.05 and abs(c["clip_from_s"] - (clip_t[0] - img_t[0])) < 0.05
+        spans = [(0.0, c["img_s"]), (c["clip_from_s"], c["clip_from_s"] + c["clip_s"])]
+        for a, b in c["cw_id_s"]:
+            for t0, t1 in spans:
+                assert not (t0 < b + mm.ID_GUARD_S and a - mm.ID_GUARD_S < t1), (cid, (a, b), (t0, t1))
+        assert c["cw_id_s"], cid                       # the session's ID was read, not missing
+        with wave.open(str(SITE / c["audio"])) as w:
+            assert w.getframerate() == 8000 and abs(w.getnframes() / 8000 - c["clip_s"]) < 0.01
+        assert abs(c["clip_s"] - (clip_t[1] - clip_t[0])) < 0.01
+        assert (SITE / c["img"]).exists()
+        assert c["bursts"] and all(b["rung"] in ladder and 0 <= b["on_s"] < c["img_s"] for b in c["bursts"]), cid
+        assert not re.search(r"(?i)\b[a-z]{1,2}\d[a-z]{1,4}\b", c["place"]), c["place"]
+        here = [r for r in _load("decodes.json")["receivers"] if r["place"] == c["place"]
+                and abs(r["lat"] - c["lat"]) < 0.25 and abs(r["lon"] - c["lon"]) < 0.25]
+        assert here, f"{cid}: no point on the map to click"   # story.js renderClips pairs them by place
+        for part in rx.split("_"):                    # the directory's callsign or operator's name
+            if part.lower() not in c["place"].lower().replace(" ", "") and not re.fullmatch(r"\d+(km)?", part):
+                assert not re.search(rf"(?i)\b{re.escape(part)}\b", text), (rx, part)

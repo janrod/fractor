@@ -121,11 +121,11 @@ function rng(seed) {
 /** The channel presets the site offers: Watterson two-path (equal power), Gaussian Doppler of spread 2*sigma.
  *  `doppler` is what the station's tracker would measure, the selector's operand. */
 const CHANNELS = {
-  awgn:     { label: 'AWGN',     spread: 0,    delay_ms: 0,   doppler: 0.1, fer: 'awgn',     incumbent: 'WGN', desc: 'white noise, no fading' },
-  good:     { label: 'good',     spread: 0.1,  delay_ms: 0.5, doppler: 0.1, fer: 'good',     incumbent: 'MPG', desc: 'CCIR good: 0.1 Hz, 0.5 ms' },
-  moderate: { label: 'moderate', spread: 0.5,  delay_ms: 1.0, doppler: 0.4, fer: 'moderate', incumbent: null,  desc: 'CCIR moderate: 0.5 Hz, 1 ms' },
-  poor:     { label: 'poor',     spread: 1.0,  delay_ms: 2.0, doppler: 0.8, fer: 'poor',     incumbent: 'MPP', desc: 'CCIR poor: 1 Hz, 2 ms' },
-  flutter:  { label: 'flutter',  spread: 10.0, delay_ms: 0.5, doppler: 2.0, fer: 'flutter',  incumbent: null,  desc: 'flutter: 10 Hz, 0.5 ms' },
+  awgn:     { label: 'AWGN',     spread: 0,    delay_ms: 0,   doppler: 0.1, fer: 'awgn',     incumbent: 'WGN', desc: 'White noise, no fading' },
+  good:     { label: 'Good',     spread: 0.1,  delay_ms: 0.5, doppler: 0.1, fer: 'good',     incumbent: 'MPG', desc: 'CCIR good: 0.1 Hz, 0.5 ms' },
+  moderate: { label: 'Moderate', spread: 0.5,  delay_ms: 1.0, doppler: 0.4, fer: 'moderate', incumbent: null,  desc: 'CCIR moderate: 0.5 Hz, 1 ms' },
+  poor:     { label: 'Poor',     spread: 1.0,  delay_ms: 2.0, doppler: 0.8, fer: 'poor',     incumbent: 'MPP', desc: 'CCIR poor: 1 Hz, 2 ms' },
+  flutter:  { label: 'Flutter',  spread: 10.0, delay_ms: 0.5, doppler: 2.0, fer: 'flutter',  incumbent: null,  desc: 'Flutter: 10 Hz spread, 0.5 ms' },
 };
 
 /** A Rayleigh tap process by sum of sinusoids with Gaussian-distributed Doppler, unit mean power. */

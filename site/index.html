@@ -58,18 +58,18 @@
 
     <figure class="wf" id="kiwi">
       <div class="frame">
-        <img src="img/kiwi_auckland_2026-11-07.webp" width="1600" height="360"
-             alt="Waterfall of three Fractor bursts recorded by a KiwiSDR receiver in Auckland, with selective fading across the band">
-        <span class="lab" style="left:9.7%">rung 13<span class="mod"> · QPSK</span></span>
-        <span class="lab" style="left:59.7%">rung 2<span class="mod"> · 8-PSK</span></span>
-        <span class="lab" style="left:74%">rung 11<span class="mod"> · QPSK</span></span>
+        <img src="img/clips/newzealand.webp" width="1600" height="360"
+             alt="Waterfall of three Fractor bursts recorded by a KiwiSDR receiver in New Zealand, with selective fading across the band">
+        <span class="lab" style="left:9.7%">Rung 13<span class="mod"> · QPSK</span></span>
+        <span class="lab" style="left:59.7%">Rung 2<span class="mod"> · 8-PSK</span></span>
+        <span class="lab" style="left:74%">Rung 11<span class="mod"> · QPSK</span></span>
         <span class="ax" style="top:10.5%">3 kHz</span><span class="ax" style="top:36.8%">2</span>
         <span class="ax" style="top:63.2%">1</span><span class="ax" style="top:89.5%">0</span>
         <i class="head" id="kiwiHead"></i>
       </div>
       <figcaption>
         <button class="btn small" id="kiwiPlay"><svg class="ic" style="width:16px;height:16px"><use href="#i-play"/></svg>Listen</button>
-        <p>Three Fractor bursts as a public KiwiSDR in Auckland heard them, 9,212 km from the transmitter near Tokyo:
+        <p>Three Fractor bursts as a public KiwiSDR in New Zealand's North Island heard them, 9,212 km from the transmitter near Tokyo:
           20 m, 100 W, 2026-11-07. All three decoded bit-exact. The blotches are the ionosphere fading the signal across
           the band; the receiver's equalizer undoes them. <span class="ev ev-real">real-HF</span></p>
       </figcaption>
@@ -104,11 +104,11 @@
   <p>Each rung's floor is the SNR in 4 kHz above which it loses at most one frame in ten. Select a rung to hear one frame
     of it, from the station's own modulator.</p>
   <div class="ladder" id="ladderList">
-    <div class="rung hdr"><span>rung</span><span style="text-align:left">modulation and code rate</span><span>rate</span><span>floor</span><span></span></div>
+    <div class="rung hdr"><span>Rung</span><span style="text-align:left">Modulation and code rate</span><span>Rate</span><span>Floor</span><span></span></div>
   </div>
-  <div class="legend"><span><i style="background:#1FD1FF"></i>coherent: PSK and QAM, turbo-equalized</span>
-    <span><i style="background:#FF9F1C"></i>robust: M-FSK, non-coherent</span>
-    <span>⊘ needs a calibrated transmitter, the default</span></div>
+  <div class="legend"><span><i style="background:#1FD1FF"></i>Coherent: PSK and QAM, turbo-equalized</span>
+    <span><i style="background:#FF9F1C"></i>Robust: M-FSK, non-coherent</span>
+    <span>⊘ Needs a calibrated transmitter, the default</span></div>
   <p class="note" style="margin-top:12px">Coherent floors on the station's receive chain <span class="ev">passband-sim</span>, robust floors on
     the fading survey <span class="ev">sim</span>. Rung numbers record the order rungs were added, not their speed.</p>
 </section>
@@ -140,10 +140,27 @@
         The rate controller has to follow a ceiling that moves within the hour.</p>
     </div>
   </div>
-  <div class="mapctl" id="mapCtl"></div>
-  <div class="mapbox"><canvas id="mapCv"></canvas><div class="maptip" id="mapTip"></div></div>
-  <p class="note" style="margin-top:8px"><span class="ev ev-real">real-HF</span> one-way decodes, one receiver per point, labelled by place.
-    Map data: Natural Earth.</p>
+  <h3 class="airh">Listen where it was heard</h3>
+  <p class="note">Pick a recording, or a ringed receiver on the map. Each is that receiver's own audio, cut from the
+    2026-11-07 captures, with the rungs it decoded bit-exact marked where they were keyed.</p>
+  <div class="clips" id="clips" role="tablist" aria-label="Recordings"></div>
+  <div class="mapctl" id="mapCtl"><span class="lead">Show</span></div>
+  <div class="mapbox"><canvas id="mapCv"></canvas><canvas id="mapFx" aria-hidden="true"></canvas><div class="maptip" id="mapTip"></div></div>
+  <figure class="wf clipwf" id="clipFig">
+    <div class="frame">
+      <img id="clipImg" width="1200" height="300" alt="">
+      <div id="clipLabs"></div>
+      <span class="ax" style="top:10.5%">3 kHz</span><span class="ax" style="top:36.8%">2</span>
+      <span class="ax" style="top:63.2%">1</span><span class="ax" style="top:89.5%">0</span>
+      <i class="head" id="clipHead"></i>
+    </div>
+    <figcaption>
+      <button class="btn small" id="clipPlay"><svg class="ic" style="width:16px;height:16px"><use href="#i-play"/></svg>Listen</button>
+      <p id="clipCap"></p>
+    </figcaption>
+  </figure>
+  <p class="note" style="margin-top:14px"><span class="ev ev-real">real-HF</span> one-way decodes, one receiver per point, labelled by place.
+    A point's size grows with the frames it decoded. Map data: Natural Earth.</p>
 </section>
 
 <section id="tests">

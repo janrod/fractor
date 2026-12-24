@@ -4524,3 +4524,18 @@ on even on a clean path, so rung 15 prices at 4.13 kbps. On the way the public s
 byte for byte: the bench photos' GPS to about a metre, and eight photos of a screen showing the user name. The snapshot
 now strips JPEG metadata, replaces the screen photos with a plain placeholder (their links still resolve), and its
 audit refuses an image that carries EXIF or XMP.
+
+**2026-12-25: the site's recordings, its map, and the simulator.** Fractor went public this morning (the snapshot as
+`user/fractor`, the site live at fractor.app). At the owner's review the On air section gained eight KiwiSDR
+recordings from 2026-11-07, playable from the map: click a ringed receiver, or its path, and a pulse runs out from
+Tokyo while the receiver's own audio plays under its waterfall, with each bit-exact burst marked. They cover rungs 2, 4,
+5, 7, 9, 11, 12, 13 and 14, from New Zealand at 9210 km to rung 14 at −15 dB@4k on a receiver 10 km from the
+transmitter, where the 32 tones lift their band by about a decibel and decode anyway. `make_media.py` cuts each from a
+`CLIPS` table and refuses any window within a second of the CW ID, which caught one (Tasmania's started 0.7 s after it);
+a ninth recording (rung 8, New South Wales) was dropped because the decode map has no point for that receiver. One
+correction on the way: the hero's receiver is not in Auckland, as `sky_tests_2026-11-07_20m.md` calls it; its own GPS
+reads −40.36, 175.38, the lower North Island, so the site says New Zealand. The simulator was reorganised: the result in
+one strip at the top, controls alone in the rail, presets (strong path, session opening, under the noise, limp rig),
+explanations folded away, labels in sentence case on both pages, canvas text in the sans face, the FER chart's rung
+labels stacked where they collided (rung 10's `moderate` row is under 0.1 from its first measured point, so its label
+had sat at the clamped −26 dB), and the throughput legend moved off the curves.

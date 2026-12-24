@@ -10,9 +10,11 @@ files, no build step, no third-party requests; it opens from any static server (
 (`RungLink.transmit_burst`), and the KiwiSDR decode corpus (`docs/reference/decode_map.html`, receiver labels reduced
 to place names). Re-run the export after any change to those; `scripts/tests/test_site.py` fails while `data/` is stale.
 
-**The media** in `img/` and the Auckland clip come from `scripts/site/make_media.py`. The KiwiSDR figure is cut from
-the git-ignored 2026-11-07 capture, clear of the station's CW identification. The photos are re-encoded from
-`docs/photos` without their camera metadata. `test_site.py` checks both.
+**The media** in `img/` and `data/audio/clips/` come from `scripts/site/make_media.py`. Eight KiwiSDR recordings
+(waterfall and audio, listed in `data/clips.json`) are cut from git-ignored 2026-11-07 captures, each at least a second
+clear of the station's CW identification and named by place, never by the receiver's directory (which carries its
+operator's callsign); the first is the hero figure, the rest play from the map. The photos are re-encoded from
+`docs/photos` without their camera metadata. `test_site.py` checks all of it.
 
 The hand-written parts are the prose, the timeline and the incumbent table, each cited to `docs/RESULTS.md`,
 `docs/devlog.md` or a dated record. The channel (Watterson two-path, white noise in 4 kHz) and the receiver views

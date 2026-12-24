@@ -65,7 +65,7 @@ function renderLadder() {
     const w = (Math.log10(d.info_bps) - lo) / (hi - lo) * 100;
     const col = rungColor(d.rung, L);
     const gate = d.needs_calibrated_drive || d.needs_calibrated_family ? ' ⊘' : '';
-    row.innerHTML = `<span class="id">rung ${d.rung}</span>
+    row.innerHTML = `<span class="id">${d.rung}</span>
       <span class="track"><span class="fill" style="width:${w}%;background:${col}"></span>
         <span class="lbl" style="left:calc(${w}% + 8px)">${d.modulation} r${d.code_rate}${gate}${d.rrl >= 6 ? ' · on air' : ''}</span></span>
       <span class="bps">${fmtBps(d.info_bps)}</span><span class="flr">${d.floor_db > 0 ? '+' : ''}${d.floor_db.toFixed(1)} dB</span>
@@ -81,7 +81,7 @@ function renderStack() {
   LAYERS.forEach(([nm, code, ds, more, ours]) => {
     const d = document.createElement('div');
     d.className = 'layer' + (ours ? ' ours' : '');
-    d.innerHTML = `<div class="nm"><b></b><div>${nm}<small>${code}</small></div></div><div class="ds"><span class="tag">${ours ? 'designed here' : 'copied, then measured'}</span>${ds}<div class="more">${more}</div></div>`;
+    d.innerHTML = `<div class="nm"><b></b><div>${nm}<small>${code}</small></div></div><div class="ds"><span class="tag">${ours ? 'Designed here' : 'Copied, then measured'}</span>${ds}<div class="more">${more}</div></div>`;
     d.onclick = () => d.classList.toggle('open');
     el.appendChild(d);
   });
@@ -89,7 +89,7 @@ function renderStack() {
 
 function renderPar() {
   const t = document.getElementById('parTable');
-  t.innerHTML = '<tr><th>channel</th><th>SNR dB@3k</th><th style="text-align:right">PACTOR-4</th><th style="text-align:right">VARA HF</th><th style="text-align:right">Fractor</th><th style="text-align:right">× P4</th></tr>' +
+  t.innerHTML = '<tr><th>Channel</th><th>SNR, dB in 3 kHz</th><th style="text-align:right">PACTOR-4</th><th style="text-align:right">VARA HF</th><th style="text-align:right">Fractor</th><th style="text-align:right">× P4</th></tr>' +
     PAR.map(([c, s, p, v, f]) => {
       const x = f / p, cls = x >= 1 ? 'good' : x >= 0.8 ? 'meh' : 'bad';
       return `<tr><td>${c}</td><td>${s}</td><td class="num">${p}</td><td class="num">${v}</td><td class="num">${f}</td><td class="num ${cls}">${x.toFixed(2)}</td></tr>`;
@@ -134,13 +134,17 @@ function renderMap() {
     c.onclick = () => { filt[key] = val; ctl.querySelectorAll(`[data-k=${key}]`).forEach(x => x.classList.toggle('on', x === c)); draw(true); };
     c.dataset.k = key; ctl.appendChild(c);
   };
-  chip('every rung', 'family', 'all'); chip('coherent', 'family', 'coherent'); chip('robust', 'family', 'robust');
+  chip('Every rung', 'family', 'all'); chip('Coherent', 'family', 'coherent'); chip('Robust', 'family', 'robust');
   const sp = document.createElement('span'); sp.style.width = '14px'; ctl.appendChild(sp);
-  chip('all bands', 'band', 'all'); bands.forEach(b => chip(b, 'band', b));
+  chip('All bands', 'band', 'all'); bands.forEach(b => chip(b.replace(/(\d)m$/, '$1 m'), 'band', b));
 
   // Equirectangular centred on 150°E, so Japan sits mid-map and both oceans show.
   const LON0 = 150;
-  let W = 0, H = 0, anim = 0, pts = [];
+  let W = 0, H = 0, anim = 0, pts = [], selRx = -1, pulseF = null;
+  const fx = document.getElementById('mapFx');
+  const api = { ringed: new Set(), onpick: null,
+    select(rx) { selRx = rx; drawFx(); },
+    pulse(f) { pulseF = f; drawFx(); } };
   const proj = (lat, lon) => { let x = lon - LON0; while (x < -180) x += 360; while (x > 180) x -= 360;
     return [(x + 180) / 360 * W, (84 - lat) / 144 * H]; };   // 84°N to 60°S
   function gc(a, b, n = 48) {          // great circle points between [lat,lon] a and b
@@ -190,30 +194,73 @@ function renderMap() {
     D.receivers.forEach((r, i) => {
       const a = by.get(i); if (!a) return;
       const okp = a.ok > 0;
-      const path = gc(home, [r.lat, r.lon]);
+      const path = gc(home, [r.lat, r.lon]), line = path.map(([la, lo]) => proj(la, lo));
       const n = Math.max(2, Math.round(path.length * prog));
       ctx.beginPath(); let px = null;
-      for (let k = 0; k < n; k++) { const [x, y] = proj(path[k][0], path[k][1]);
+      for (let k = 0; k < n; k++) { const [x, y] = line[k];
         if (k === 0 || Math.abs(x - px) > W / 2) ctx.moveTo(x, y); else ctx.lineTo(x, y); px = x; }
       ctx.strokeStyle = okp ? 'rgba(208,245,49,0.35)' : 'rgba(134,144,156,0.12)'; ctx.lineWidth = okp ? 1.2 : 0.8; ctx.stroke();
       const [x, y] = proj(r.lat, r.lon);
       const rad = okp ? 2.5 + Math.min(7, Math.sqrt(a.ok) * 0.55) : 2.5;
       if (prog >= 1) { ctx.beginPath(); ctx.arc(x, y, rad, 0, 7);
-        ctx.fillStyle = okp ? C.lime : 'rgba(134,144,156,0.5)'; ctx.fill(); }
-      pts.push({ x, y, rad: Math.max(rad, 6), r, a });
+        ctx.fillStyle = okp ? C.lime : 'rgba(134,144,156,0.5)'; ctx.fill();
+        if (api.ringed.has(i)) { ctx.beginPath(); ctx.arc(x, y, rad + 4, 0, 7); ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.3; ctx.stroke(); } }
+      pts.push({ x, y, rad: Math.max(rad + (api.ringed.has(i) ? 4 : 0), 6), r, a, i, line });
     });
     const [hx, hy] = proj(home[0], home[1]);
     ctx.beginPath(); ctx.arc(hx, hy, 5, 0, 7); ctx.fillStyle = C.blue; ctx.fill();
-    ctx.font = '600 11px JetBrains Mono'; ctx.fillStyle = C.blue; ctx.fillText('transmitter, Tokyo', hx + 9, hy + 4);
-    if (prog < 1) requestAnimationFrame(() => draw(false));
+    ctx.font = '600 12px Manrope, sans-serif'; ctx.fillStyle = C.blue; ctx.fillText('Transmitter, Tokyo', hx + 9, hy + 4);
+    if (prog < 1) requestAnimationFrame(() => draw(false)); else drawFx();
   }
+  // The selected recording's path, and a pulse along it while it plays, on a canvas of its own.
+  function drawFx() {
+    const f = fitCanvas(fx, H || Math.round(cv.clientWidth * 0.4)), ctx = f.ctx;
+    ctx.clearRect(0, 0, f.w, f.h);
+    const r = D.receivers[selRx]; if (!r || !W) return;
+    const line = gc(D.home, [r.lat, r.lon], 96).map(([la, lo]) => proj(la, lo));
+    ctx.beginPath(); let px = null;
+    line.forEach(([x, y], k) => { if (k === 0 || Math.abs(x - px) > W / 2) ctx.moveTo(x, y); else ctx.lineTo(x, y); px = x; });
+    ctx.strokeStyle = C.lime; ctx.lineWidth = 2; ctx.stroke();
+    const [x, y] = proj(r.lat, r.lon);
+    ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.strokeStyle = C.lime; ctx.lineWidth = 2; ctx.stroke();
+    ctx.font = '600 12px Manrope, sans-serif'; ctx.fillStyle = '#E6E8EB';
+    const lab = `${r.place}, ${r.km.toLocaleString()} km`, tw = ctx.measureText(lab).width;
+    ctx.fillText(lab, x + 14 + tw > f.w ? x - 14 - tw : x + 14, y + 4);
+    if (pulseF !== null) {          // the signal's way out: a dot running the path once a second
+      const ph = (pulseF * 28) % 1, k = Math.min(line.length - 1, Math.floor(ph * line.length)), [qx, qy] = line[k];
+      const g = ctx.createRadialGradient(qx, qy, 0, qx, qy, 10);
+      g.addColorStop(0, 'rgba(255,255,235,0.95)'); g.addColorStop(1, 'rgba(208,245,49,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(qx, qy, 10, 0, 7); ctx.fill();
+    }
+  }
+  function near(mx, my) {           // a point under the pointer, else a ringed receiver's path within 6 px
+    const p = pts.find(q => Math.hypot(q.x - mx, q.y - my) < q.rad + 3);
+    if (p) return p;
+    let best = null, bd = 6;
+    pts.filter(q => api.ringed.has(q.i)).forEach(q => {
+      for (let k = 1; k < q.line.length; k++) {
+        const [ax, ay] = q.line[k - 1], [bx, by] = q.line[k];
+        if (Math.abs(ax - bx) > W / 2) continue;
+        const L2 = (bx - ax) ** 2 + (by - ay) ** 2 || 1, t = Math.max(0, Math.min(1, ((mx - ax) * (bx - ax) + (my - ay) * (by - ay)) / L2));
+        const d = Math.hypot(mx - ax - t * (bx - ax), my - ay - t * (by - ay));
+        if (d < bd) { bd = d; best = q; }
+      }
+    });
+    return best;
+  }
+  cv.addEventListener('click', e => {
+    const b = cv.getBoundingClientRect(), p = near(e.clientX - b.left, e.clientY - b.top);
+    if (p && api.onpick) api.onpick(p.i);
+  });
   cv.addEventListener('mousemove', e => {
     const b = cv.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top;
-    const p = pts.find(q => Math.hypot(q.x - mx, q.y - my) < q.rad + 3);
+    const p = near(mx, my);
+    cv.style.cursor = p && api.ringed.has(p.i) ? 'pointer' : '';
     if (!p) { tip.style.display = 'none'; return; }
     tip.style.display = 'block'; tip.style.left = Math.min(mx + 14, b.width - 220) + 'px'; tip.style.top = (my + 10) + 'px';
     tip.innerHTML = `<b>${p.r.place}</b> · ${p.r.km.toLocaleString()} km<br>${p.a.ok} of ${p.a.fr} frames decoded` +
-      (p.a.rungs.size ? `<br>rungs ${[...p.a.rungs].join(', ')}` : '') + (p.a.best !== null ? `<br>deepest ${p.a.best} dB@4k` : '');
+      (p.a.rungs.size ? `<br>Rungs ${[...p.a.rungs].sort((x, y) => x - y).join(', ')}` : '') +
+      (p.a.best !== null ? `<br>Deepest ${p.a.best} dB in 4 kHz` : '') + (api.ringed.has(p.i) ? '<br><span class="tl">Click to listen</span>' : '');
   });
   cv.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
   window.addEventListener('resize', () => draw(false));
@@ -225,37 +272,122 @@ function renderMap() {
   const sessions = new Set(D.rows.map(r => r[3])).size;
   document.getElementById('skyLine').textContent = `Over ${sessions} days on air, ${rxOk.size} receivers decoded ` +
     `${ok.toLocaleString()} of the ${att.toLocaleString()} frames keyed, the furthest ${km.toLocaleString()} km away.`;
+  api.redraw = () => draw(false);
+  return api;
 }
 
-/* ---- the KiwiSDR figure: the Auckland recording, with a playhead over the image ---- */
+/* ---- the KiwiSDR recordings: the hero figure, and the map's player ---- */
+/** One audio clip at a time across the page: a playhead over a waterfall that spans img_s seconds, the clip
+ *  starting clip_from_s into it (scripts/site/make_media.py cuts both). */
+const player = (() => {
+  let cur = null;
+  function stop() {
+    if (!cur) return;
+    const c = cur; cur = null;
+    try { c.src.stop(); } catch (e) { /* ended */ }
+    c.head.style.display = 'none'; c.btn.lastChild.textContent = 'Listen'; c.onstop && c.onstop();
+  }
+  async function play({ url, head, btn, imgS, fromS, onframe, onstop }) {
+    stop();
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') await audioCtx.resume();
+    btn.lastChild.textContent = 'Loading';
+    const { x, fs } = await loadWav(url);
+    const b = audioCtx.createBuffer(1, x.length, fs); b.copyToChannel(x, 0);
+    const src = audioCtx.createBufferSource(), g = audioCtx.createGain(); g.gain.value = 0.5;
+    src.buffer = b; src.connect(g).connect(audioCtx.destination); src.start();
+    const me = { src, head, btn, onstop, t0: audioCtx.currentTime, dur: x.length / fs };
+    cur = me; head.style.display = 'block'; btn.lastChild.textContent = 'Stop';
+    src.onended = () => { if (cur === me) stop(); };
+    (function tick() {
+      if (cur !== me) return;
+      const t = audioCtx.currentTime - me.t0;
+      head.style.left = ((fromS + t) / imgS * 100) + '%';
+      onframe && onframe(Math.min(1, t / me.dur));
+      requestAnimationFrame(tick);
+    })();
+  }
+  const playing = (btn) => cur && cur.btn === btn;
+  return { play, stop, playing };
+})();
+
 function kiwi() {
   const btn = document.getElementById('kiwiPlay'), head = document.getElementById('kiwiHead');
-  const IMG_T0 = 108, IMG_T1 = 172, CLIP_T0 = 144;      // seconds into the capture (scripts/site/make_media.py)
-  let src = null, t0 = 0, dur = 0;
-  function tick() {
-    if (!src) return;
-    const t = CLIP_T0 + (audioCtx.currentTime - t0);
-    head.style.left = ((t - IMG_T0) / (IMG_T1 - IMG_T0) * 100) + '%';
-    requestAnimationFrame(tick);
+  const c = DATA.clips[0];
+  btn.onclick = () => player.playing(btn) ? player.stop()
+    : player.play({ url: c.audio, head, btn, imgS: c.img_s, fromS: c.clip_from_s });
+}
+
+const CLIP_NOTES = {   // what to listen for, where a clip needs it (tone plans from arq/phy.py)
+  newzealand: 'The blotches are the ionosphere fading the signal across the band; the equalizer undoes them.',
+  newzealand_r12: 'A short 8-PSK burst, then 16-QAM at 2,678 bps on the same path.',
+  tokyo_r14: 'Fifteen decibels under the noise in 4 kHz. The 32 tones at 300–840 Hz barely show on the waterfall; ' +
+    'each sits in a 17 Hz slot, which is what the decoder listens in.',
+  sydney_r14: 'The deep data rung, 28 bps: one of 32 tones at a time, 17 a second.',
+  tasmania_r7: 'Thirty-two tones at 34 a second, spread over 300–1370 Hz.',
+  adelaide_r4: 'Two tones at 50 a second, 16 bps: the sounding sessions\' control rung, keyed in every one. ' +
+    'The vertical streaks are static crashes.',
+  wellington_r5: 'Sixteen tones at eight a second, packed into 300–425 Hz, through static crashes.',
+  chelan_r9: 'Across the Pacific to Washington State: eight tones at 100 a second.',
+};
+
+function renderClips(map) {
+  const C = DATA.clips, R = DATA.decodes.receivers, L = Object.fromEntries(DATA.ladder.map(r => [r.rung, r]));
+  // Each clip's receiver on the map: the same place, the nearest point.
+  C.forEach(c => {
+    let best = -1, bd = 1e9;
+    R.forEach((r, i) => { if (r.place !== c.place) return; const d = Math.hypot(r.lat - c.lat, r.lon - c.lon); if (d < bd) { bd = d; best = i; } });
+    c.rx = best; c.km = best >= 0 ? R[best].km : null;
+  });
+  const strip = document.getElementById('clips'), img = document.getElementById('clipImg'), labs = document.getElementById('clipLabs');
+  const cap = document.getElementById('clipCap'), btn = document.getElementById('clipPlay'), head = document.getElementById('clipHead');
+  const rungTxt = b => `Rung ${b.rung}`;
+  const fmtDb = v => v === null ? '' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)} dB`;
+  let sel = 0;
+  C.forEach((c, i) => {
+    const b = document.createElement('button'); b.className = 'clip'; b.setAttribute('role', 'tab');
+    const rungs = [...new Set(c.bursts.map(x => x.rung))];
+    b.innerHTML = `<b>${c.place}</b><span>${rungs.length > 1 ? 'Rungs ' + rungs.join(', ') : 'Rung ' + rungs[0]} · ` +
+      `${[...new Set(c.bursts.map(x => x.mod))].join(', ')}</span>`;
+    b.onclick = () => { select(i); start(); };
+    strip.appendChild(b);
+  });
+  function select(i) {
+    if (i !== sel) player.stop();
+    sel = i; const c = C[i];
+    strip.querySelectorAll('.clip').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i); });
+    img.src = c.img;
+    img.alt = `Waterfall of ${c.bursts.map(rungTxt).join(', ')} as a KiwiSDR receiver in ${c.place} recorded ${c.bursts.length > 1 ? 'them' : 'it'}`;
+    labs.innerHTML = c.bursts.map(b => `<span class="lab" style="left:${(b.on_s / c.img_s * 100).toFixed(1)}%">${rungTxt(b)}` +
+      `<span class="mod"> · ${b.mod}</span></span>`).join('');
+    const parts = c.bursts.map(b => { const l = L[b.rung] || {};
+      return `rung ${b.rung}, ${b.mod} r${l.code_rate || '?'}, ${b.bps.toLocaleString()} bps` + (b.snr4k_db !== null ? `, ${fmtDb(b.snr4k_db)} in 4 kHz` : ''); });
+    cap.innerHTML = `<b>${c.place}</b>${c.km ? `, ${c.km.toLocaleString()} km` : ''} · ${c.band}, ${(c.dial_khz / 1000).toFixed(3)} MHz · ` +
+      `${c.date} ${c.utc} UTC<br>${parts.join('; ').replace(/^r/, 'R')}. Decoded bit-exact.` +
+      (CLIP_NOTES[c.id] ? ` ${CLIP_NOTES[c.id]}` : '') + ` <span class="ev ev-real">real-HF</span>`;
+    map.select(c.rx);
   }
-  function stop() { if (src) { try { src.stop(); } catch (e) { /* ended */ } } src = null; head.style.display = 'none'; btn.lastChild.textContent = 'Listen'; }
-  btn.onclick = async () => {
-    if (src) { stop(); return; }
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const { x, fs } = await loadWav('data/audio/kiwi_auckland_2026-11-07.wav');
-    const b = audioCtx.createBuffer(1, x.length, fs); b.copyToChannel(x, 0);
-    src = audioCtx.createBufferSource(); const g = audioCtx.createGain(); g.gain.value = 0.5;
-    src.buffer = b; src.connect(g).connect(audioCtx.destination); src.start();
-    t0 = audioCtx.currentTime; dur = x.length / fs; head.style.display = 'block'; btn.lastChild.textContent = 'Stop';
-    const me = src; src.onended = () => { if (src === me) stop(); };
-    requestAnimationFrame(tick);
+  function start() {
+    const c = C[sel];
+    player.play({ url: c.audio, head, btn, imgS: c.img_s, fromS: c.clip_from_s, onframe: f => map.pulse(f), onstop: () => map.pulse(null) });
+  }
+  btn.onclick = () => player.playing(btn) ? player.stop() : start();
+  map.onpick = rx => {        // a ringed receiver: its recording, or the next of its recordings
+    const mine = C.map((c, i) => c.rx === rx ? i : -1).filter(i => i >= 0);
+    if (!mine.length) return false;
+    const k = mine.indexOf(sel);
+    select(mine[(k + 1) % mine.length]); start();
+    return true;
   };
+  map.ringed = new Set(C.map(c => c.rx));
+  map.redraw();
+  select(Math.max(0, C.findIndex(c => c.id === 'newzealand_r12')));   // the hero already shows the first
 }
 
 (async function main() {
   wireRepoLinks();
-  await loadData(['ladder', 'audio', 'decodes']);
-  renderLadder(); renderStack(); renderPar(); renderTimeline(); renderMap();
-  kiwi();
+  await loadData(['ladder', 'audio', 'decodes', 'clips']);
+  renderLadder(); renderStack(); renderPar(); renderTimeline();
+  kiwi(); renderClips(renderMap());
   document.querySelectorAll('.bar nav a').forEach(a => a.addEventListener('click', () => document.getElementById('bar').classList.remove('open')));
 })();

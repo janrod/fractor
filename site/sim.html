@@ -14,97 +14,123 @@
     <a href="index.html" style="color:var(--sub);text-decoration:none">About</a><a class="repo" data-path="" style="color:var(--sub);text-decoration:none">Source</a></div>
 </div></div>
 
+<div class="simhead">
+  <div>
+    <h1>Simulator</h1>
+    <p>Set a path and watch the shipped rate selector pick a rung. Hear that rung's real waveform through the noise and fading
+      you chose, then run a session on it.</p>
+  </div>
+  <div class="presets" id="presets"><span class="lead">Try</span></div>
+</div>
+
 <div class="simgrid">
   <aside class="rail">
     <div class="panel">
       <h3>The path</h3>
-      <p class="hint" style="margin-bottom:12px">The selector, the error rows and the audio are the shipped station's. The channel and the
-        receiver views are models, and say so.</p>
       <div class="ctl"><label>SNR in 4 kHz <b id="snrV"></b></label>
-        <input type="range" id="snr" min="-26" max="32" step="0.5" value="8">
+        <input type="range" id="snr" min="-26" max="32" step="0.5" value="8" aria-label="SNR in 4 kHz">
         <div class="hint" id="snr3k"></div></div>
-      <div class="ctl" style="margin-top:12px"><label>Channel</label><div class="seg" id="chSeg"></div>
-        <div class="hint" id="chDesc" style="margin-top:6px"></div></div>
-      <div class="ctl" style="margin-top:12px"><label>Doppler the receiver has measured <b id="dopV"></b></label>
-        <div class="seg" id="dopSeg"><button data-v="known" class="on">measured</button><button data-v="unknown">not yet</button></div>
-        <div class="hint" style="margin-top:6px">A session opens with no measurement, and rungs 0, 11 and 15 wait for one.</div></div>
-      <div class="ctl" style="margin-top:12px"><label>Transmitter</label>
-        <div class="seg" id="calSeg"><button data-v="calibrated" class="on">calibrated</button><button data-v="uncalibrated">uncalibrated</button><button data-v="limp">limp</button></div>
-        <div class="hint" id="calDesc" style="margin-top:6px"></div></div>
-      <div class="ctl" style="margin-top:12px"><label>Rung on the air</label><select id="rungSel"></select></div>
-    </div>
-    <div class="panel">
-      <h3>Now</h3>
-      <div class="readout">
-        <div><span>rung</span><b id="roRung">—</b></div>
-        <div><span>frame on air</span><b id="roFs">—</b></div>
-        <div><span>line rate</span><b id="roLine">—</b></div>
-        <div><span>selector's price</span><b id="roGp">—</b></div>
-        <div><span>frame error rate</span><b id="roFer">—</b></div>
-        <div><span>measured steady state</span><b id="roMeas">—</b></div>
-      </div>
-      <div class="why" id="roWhy"></div>
-      <p class="hint" style="margin-top:8px">Line rate is what the rung carries while keyed. The price charges a whole turn (the burst,
-        an acknowledgement, two 0.5 s turnarounds) and every lost frame, on the fading row the station prices with even on a
-        clean path. It ranks rungs. It is not a forecast: at the top it sits about 20% under the station's measured steady state.</p>
-    </div>
-    <div class="panel">
-      <h3>Listen</h3>
-      <button class="btn" id="sound">▶ sound on</button>
-      <p class="hint" style="margin-top:8px">What a receiver's speaker would play: the rung's real audio through the channel you picked.</p>
+      <div class="ctl"><label>Channel</label><div class="seg" id="chSeg"></div>
+        <div class="hint" id="chDesc"></div></div>
+      <div class="ctl"><label>Doppler measured <b id="dopV"></b></label>
+        <div class="seg" id="dopSeg"><button data-v="known" class="on">Measured</button><button data-v="unknown">Not yet</button></div>
+        <div class="hint">A session opens with no measurement; rungs 0, 11 and 15 wait for one.</div></div>
+      <div class="ctl"><label>Transmitter</label>
+        <div class="seg" id="calSeg"><button data-v="calibrated" class="on">Calibrated</button><button data-v="uncalibrated">Uncalibrated</button><button data-v="limp">Limp</button></div>
+        <div class="hint" id="calDesc"></div></div>
+      <div class="ctl"><label for="rungSel">Rung on the air</label><select id="rungSel"></select></div>
+      <p class="hint fine">The selector, the error rows and the audio are the shipped station's. The channel and the receiver
+        views are models, and say so.</p>
     </div>
   </aside>
 
   <div class="main">
-    <div class="col">
-      <div class="panel">
-        <h3>The air: spectrum and waterfall <span class="ev ev-model">model channel, real audio</span></h3>
-        <canvas class="fill" id="specCv" style="height:110px"></canvas>
-        <canvas class="fill" id="wfCv" style="height:300px;margin-top:4px"></canvas>
-        <canvas class="fill" id="scopeCv" style="height:70px;margin-top:8px"></canvas>
-        <div class="hint" style="margin-top:6px">Lime trace: what was sent. Blue: what arrived. Noise is white over 4 kHz, so its power is the SNR's denominator.</div>
+    <div class="now">
+      <div class="readout">
+        <div class="big"><span>Rung</span><b id="roRung">—</b></div>
+        <div><span>Line rate</span><b id="roLine">—</b></div>
+        <div><span>Selector's price</span><b id="roGp">—</b></div>
+        <div><span>Frame error rate</span><b id="roFer">—</b></div>
+        <div><span>Frame on air</span><b id="roFs">—</b></div>
+        <div><span>Measured steady state</span><b id="roMeas">—</b></div>
+        <div class="snd"><button class="btn" id="sound"><svg class="ic" style="width:16px;height:16px"><use href="#i-play"/></svg><span>Sound on</span></button></div>
       </div>
-      <div class="panel">
-        <h3>Every rung, priced at this SNR <span class="ev">the shipped selector</span></h3>
-        <div id="selList"></div>
-        <div class="hint" style="margin-top:8px">Solid bar: the selector's price, expected delivered bits per second over a whole turn, on
-          each rung's measured error row (<code>RateController</code>, as the link calls it). Faint bar: the rung's line rate. The
-          outlined row is the selector's pick.</div>
-      </div>
+      <div class="why" id="roWhy"></div>
+      <details class="more"><summary>Line rate, price and steady state</summary>
+        <p>Line rate is what the rung carries while keyed. The price charges a whole turn (the burst, an acknowledgement, two
+          0.5 s turnarounds) and every lost frame, on the fading row the station prices with even on a clean path. It ranks
+          rungs; it is not a forecast. At the top it sits about 20% under the station's measured steady state, which comes from
+          whole sessions in stack-sim.</p></details>
     </div>
-    <div class="col">
+
+    <div class="row r21">
+      <div class="panel">
+        <h3>The air <span class="ev ev-model">model channel, real audio</span></h3>
+        <canvas class="fill" id="specCv" style="height:110px"></canvas>
+        <canvas class="fill" id="wfCv" style="height:280px;margin-top:4px"></canvas>
+        <canvas class="fill" id="scopeCv" style="height:64px;margin-top:6px"></canvas>
+        <details class="more"><summary>How to read this</summary>
+          <p>Top: the spectrum, averaged, in decibels above the noise in each 7.8 Hz bin. Middle: the waterfall, newest at the
+            top. Bottom: 60 ms of the waveform, lime as sent and blue as it arrived. The noise is white over 4 kHz, so its power
+            is the SNR's denominator.</p></details>
+      </div>
       <div class="panel">
         <h3 id="rxTitle">The receiver <span class="ev ev-model">model</span></h3>
-        <canvas class="fill" id="rxCv" style="height:300px"></canvas>
+        <canvas class="fill" id="rxCv" style="height:280px"></canvas>
         <div class="why" id="rxWhy"></div>
+      </div>
+    </div>
+
+    <div class="row r11">
+      <div class="panel">
+        <h3>Every rung, priced at this SNR <span class="ev">the shipped selector</span></h3>
+        <div class="sel-key"><span><i class="k1"></i>Selector's price</span><span><i class="k2"></i>Line rate</span><span><i class="k3"></i>The pick</span></div>
+        <div id="selList"></div>
+        <details class="more"><summary>How to read this</summary>
+          <p>The price is the expected delivered bits per second over a whole turn, on each rung's measured error row
+            (<code>RateController</code>, as the link calls it). The selector names the rung with the highest price.</p></details>
       </div>
       <div class="panel">
         <h3>Frame error rows <span class="ev" id="ferEv">passband-sim · sim</span></h3>
-        <canvas class="fill" id="ferCv" style="height:230px"></canvas>
-        <div class="hint" id="ferNote" style="margin-top:6px"></div>
-      </div>
-      <div class="panel">
-        <h3>Throughput against the incumbents <span class="ev ev-stack">stack-sim</span></h3>
-        <canvas class="fill" id="tpCv" style="height:250px"></canvas>
-        <div class="hint" id="tpNote" style="margin-top:6px"></div>
+        <canvas class="fill" id="ferCv" style="height:260px"></canvas>
+        <div class="hint" id="ferNote"></div>
       </div>
     </div>
-    <div class="panel" style="grid-column:1/-1">
-      <h3>A session <span class="ev ev-model">toy model on the selector's table and the measured rows</span></h3>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-        <button class="btn small" id="sGo">▶ start</button><button class="btn small" id="sReset">reset</button>
-        <div class="seg" id="sSpeed" style="width:auto"><button data-v="1">×1</button><button data-v="10" class="on">×10</button><button data-v="40">×40</button></div>
-        <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="sDrift"> let the SNR wander (±6 dB over minutes)</label>
+
+    <div class="row r11">
+      <div class="panel">
+        <h3>Against the incumbents <span class="ev ev-stack">stack-sim</span></h3>
+        <canvas class="fill" id="tpCv" style="height:260px"></canvas>
+        <div class="legend tpl" id="tpLeg">
+          <span><i class="ln dash"></i>Line rate of the pick</span><span><i class="ln"></i>Selector's price</span>
+          <span><i class="mk dia"></i>Steady state</span><span><i class="ln dash grey"></i>Shannon, 2.65 kHz</span>
+          <span><i class="mk sq"></i>PACTOR-4</span><span><i class="mk tri"></i>VARA HF</span><span><i class="mk dot"></i>Fractor session</span>
+        </div>
+        <div class="hint" id="tpNote"></div>
       </div>
-      <canvas class="fill" id="sessCv" style="height:170px"></canvas>
-      <div class="sess-stats" id="sStats"></div>
-      <p class="hint" style="margin-top:8px">Each turn the receiver reports the SNR (with 0.7 dB of estimator noise), the selector names the
-        rung, and every frame is lost with its measured error rate. A coherent burst fills about 14 s, a robust key-down carries one frame,
-        and each reply costs 3 s plus the robust rung's own airtime. The first two turns run with no Doppler measured, as a real opening
-        does. Real sessions add an outer loop, retransmission order and turnaround timing; their numbers come from stack-sim.</p>
+      <div class="panel">
+        <h3>A session <span class="ev ev-model">toy model</span></h3>
+        <div class="sessctl">
+          <button class="btn small" id="sGo"><span>Start</span></button><button class="btn small" id="sReset">Reset</button>
+          <div class="seg" id="sSpeed"><button data-v="1">×1</button><button data-v="10" class="on">×10</button><button data-v="40">×40</button></div>
+          <label class="hint chk"><input type="checkbox" id="sDrift"> Let the SNR wander</label>
+        </div>
+        <canvas class="fill" id="sessCv" style="height:180px"></canvas>
+        <div class="sess-stats" id="sStats"></div>
+        <details class="more"><summary>What the toy does</summary>
+          <p>Each turn the receiver reports the SNR (with 0.7 dB of estimator noise), the selector names the rung, and every frame
+            is lost at its measured error rate. A coherent burst fills about 14 s, a robust key-down carries one frame, and each
+            reply costs 3 s plus the robust rung's own airtime. The first two turns run with no Doppler measured, as a real
+            opening does; a rung shown with a question mark was picked without one. With wander on, the SNR drifts about ±6 dB
+            over minutes. Real sessions add an outer loop, retransmission order and turnaround timing; their numbers come from
+            stack-sim.</p></details>
+      </div>
     </div>
   </div>
 </div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M9 7.5v9l7.5-4.5z"/></symbol>
+</svg>
 <script src="js/common.js"></script>
 <script src="js/sim.js"></script>
 </body>

@@ -1,9 +1,10 @@
 # Decisions — October 2026 (the earliest gates, moved from `DECISIONS.md`)
 
-Moved 2026-11-26, 2026-11-27, 2026-11-28, 2026-12-02, 2026-12-03, 2026-12-04, 2026-12-06 (twice), 2026-12-07 and 2026-12-08 (three times), 2026-12-09 (three times) 2026-12-10 (twice) and 2026-12-11 (five times), 2026-12-12, 2026-12-13 (twice), 2026-12-14 and 2026-12-16 to keep `../DECISIONS.md` within its line budget; dated records, not edited.
+Moved 2026-11-26, 2026-11-27, 2026-11-28, 2026-12-02, 2026-12-03, 2026-12-04, 2026-12-06 (twice), 2026-12-07 and 2026-12-08 (three times), 2026-12-09 (three times) 2026-12-10 (twice) and 2026-12-11 (five times), 2026-12-12, 2026-12-13 (twice), 2026-12-14, 2026-12-16 and 2026-12-25 to keep `../DECISIONS.md` within its line budget; dated records, not edited.
 
 | date | decision | where |
 |---|---|---|
+| 2026-10-19 | **P-dd26: rung 26 joins the robust DD retry set** (owner, from options): +0.79…+1.35 dB on real frames, no frame lost | [`dd_retry_r26_2026-10-17.md`](../bench_results/dd_retry_r26_2026-10-17.md) |
 | 2026-10-19 | **H-ceil and H-dack20: build both behind flags** (owner, from options): the end-of-rung decode and the detected-ACK search sized from the measured reply time; fading and two-way falsifiers before default-on | [`crawl_expected_end_2026-10-18.md`](../bench_results/crawl_expected_end_2026-10-18.md) |
 | 2026-10-18 | **P-drive: a rule that tells the rigs apart** (owner, from options): rule R1 picks 0.03 on the IC-7300, which is clean at its default drive, so before default-on the calibration caps the drive only where the ALC compresses abruptly (the FTX-1F); a new falsifier on both rigs first | [`p_emit_ic7300_2026-10-18.md`](../bench_results/p_emit_ic7300_2026-10-18.md) |
 | 2026-10-18 | **Rung 27 selectable** (owner: "make the newest rung selectable", on the recommended carrier): CONNECT capability bit 6 (`CAP_CALIBRATED_DRIVE`) announces a calibrated drive, and both ends map each direction's reports with that direction's transmitter's bit, so rung 27 flies wherever the sender is calibrated (`--calibrate-drive` or `--tx-peak`) | [`PROTOCOL.md`](../PROTOCOL.md) §7 |

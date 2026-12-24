@@ -19,6 +19,8 @@ const CAL_DESC = {
 const S = { snr: 8, ch: 'good', dop: 'known', cal: 'calibrated', manual: 'auto', sound: false };
 const clips = {};          // rung -> {x, an}
 let L = [], byRung = {};
+const chName = k => k === 'awgn' ? 'AWGN' : k;     // in running prose
+const FONT = '500 11.5px Manrope, sans-serif', NUM = '500 10.5px JetBrains Mono, monospace';
 
 /* ---------- selector lookups (exported table) ---------- */
 function tableKey(dopKnown = S.dop === 'known') {
@@ -37,11 +39,11 @@ function ferRow(r) {       // the row a session reads on this channel; coherent 
   return { ch: 'moderate', exact: false };
 }
 function whyOff(d) {
-  if (d.needs_calibrated_drive && S.cal !== 'calibrated') return 'needs a calibrated transmitter';
-  if (d.needs_calibrated_family && S.cal === 'limp') return 'withheld in limp mode';
+  if (d.needs_calibrated_drive && S.cal !== 'calibrated') return 'Needs a calibrated transmitter';
+  if (d.needs_calibrated_family && S.cal === 'limp') return 'Withheld in limp mode';
   const dop = S.dop === 'known' ? CHANNELS[S.ch].doppler : null;
-  if (d.max_doppler_hz && (dop === null || dop > 0.5)) return dop === null ? 'waits for a Doppler measurement' : 'Doppler gate: spread too fast';
-  return S.snr < d.floor_db ? 'below its floor here' : 'priced at zero here';
+  if (d.max_doppler_hz && (dop === null || dop > 0.5)) return dop === null ? 'Waits for a Doppler measurement' : 'Doppler gate: the spread is too fast';
+  return S.snr < d.floor_db ? 'Below its floor here' : 'Priced at zero here';
 }
 
 /* ---------- controls ---------- */
@@ -61,12 +63,34 @@ function buildControls() {
     });
   });
   const sel = document.getElementById('rungSel');
-  sel.innerHTML = '<option value="auto">auto: the selector\'s pick</option>' +
-    L.map(d => `<option value="${d.rung}">rung ${d.rung}: ${d.modulation} r${d.code_rate}, ${fmtBps(d.info_bps)}</option>`).join('');
+  sel.innerHTML = '<option value="auto">Auto: the selector\'s pick</option>' +
+    L.map(d => `<option value="${d.rung}">Rung ${d.rung}: ${d.modulation} r${d.code_rate}, ${fmtBps(d.info_bps)}</option>`).join('');
   sel.onchange = () => { S.manual = sel.value; changed(); };
   const sn = document.getElementById('snr');
   sn.oninput = () => { S.snr = Number(sn.value); changed(); };
   document.getElementById('sound').onclick = toggleSound;
+}
+
+const PRESETS = [   // a few paths worth seeing; each is just a state
+  ['Strong path', { snr: 24, ch: 'awgn', dop: 'known', cal: 'calibrated' }],
+  ['Typical DX', { snr: 6, ch: 'good', dop: 'known', cal: 'calibrated' }],
+  ['Session opening', { snr: 18, ch: 'good', dop: 'unknown', cal: 'calibrated' }],
+  ['Fast fading', { snr: 14, ch: 'poor', dop: 'known', cal: 'calibrated' }],
+  ['Flutter', { snr: 12, ch: 'flutter', dop: 'known', cal: 'calibrated' }],
+  ['Under the noise', { snr: -15, ch: 'moderate', dop: 'known', cal: 'calibrated' }],
+  ['Limp rig', { snr: 20, ch: 'good', dop: 'known', cal: 'limp' }],
+];
+function buildPresets() {
+  const el = document.getElementById('presets');
+  PRESETS.forEach(([name, st]) => {
+    const b = document.createElement('button'); b.className = 'chip'; b.textContent = name;
+    b.onclick = () => { Object.assign(S, st, { manual: 'auto' }); syncControls(); changed(); };
+    el.appendChild(b);
+  });
+}
+function markPreset() {
+  document.querySelectorAll('#presets .chip').forEach((b, i) => { const st = PRESETS[i][1];
+    b.classList.toggle('on', S.manual === 'auto' && Object.entries(st).every(([k, v]) => S[k] === v)); });
 }
 
 /** The state lives in the URL, so a view can be linked: sim.html#snr=-15&ch=poor&cal=limp&rung=7 */
@@ -77,6 +101,9 @@ function readHash() {
   if (['known', 'unknown'].includes(h.get('dop'))) S.dop = h.get('dop');
   if (CAL_DESC[h.get('cal')]) S.cal = h.get('cal');
   if (h.has('rung') && byRung[h.get('rung')]) S.manual = h.get('rung');
+  syncControls();
+}
+function syncControls() {
   document.getElementById('snr').value = S.snr;
   document.getElementById('rungSel').value = S.manual;
   [['chSeg', S.ch], ['dopSeg', S.dop], ['calSeg', S.cal]].forEach(([id, v]) =>
@@ -89,18 +116,18 @@ function writeHash() {
 
 let lastRung = null, regenTimer = null;
 function changed() {
-  writeHash();
+  writeHash(); markPreset();
   const r = rungOnAir(), d = byRung[r], ch = CHANNELS[S.ch];
   document.getElementById('snrV').textContent = (S.snr > 0 ? '+' : '') + S.snr.toFixed(1) + ' dB';
-  document.getElementById('snr3k').textContent = `= ${(S.snr + 1.25).toFixed(1)} dB in 3 kHz, the incumbent studies' bandwidth`;
-  document.getElementById('chDesc').textContent = ch.desc + (ch.spread ? '; the tracker reads about ' + ch.doppler + ' Hz' : '');
-  document.getElementById('dopV').textContent = S.dop === 'known' ? ch.doppler + ' Hz' : 'none';
+  document.getElementById('snr3k').textContent = `${(S.snr + 1.25).toFixed(1)} dB in 3 kHz, the bandwidth the incumbent studies quote`;
+  document.getElementById('chDesc').textContent = ch.desc + (ch.spread ? '. The tracker reads about ' + ch.doppler + ' Hz.' : '.');
+  document.getElementById('dopV').textContent = S.dop === 'known' ? ch.doppler + ' Hz' : '—';
   document.getElementById('calDesc').textContent = CAL_DESC[S.cal];
   document.getElementById('roRung').innerHTML = `<span style="color:${rungColor(r, L)}">${r}</span> <span class="hint">${d.modulation} r${d.code_rate}</span>`;
   document.getElementById('roGp').textContent = fmtBps(priced(r));
   document.getElementById('roLine').textContent = fmtBps(d.info_bps);
   const ms = MEASURED[r];
-  document.getElementById('roMeas').innerHTML = ms ? `${fmtBps(ms.bps)} <span class="hint">${ms.label}</span>` : '<span class="hint">not run</span>';
+  document.getElementById('roMeas').innerHTML = ms ? `${fmtBps(ms.bps)} <span class="hint">${ms.label}</span>` : '<span class="hint">Not run</span>';
   document.getElementById('roMeas').title = ms ? `rung ${r}'s steady state in a whole session, stack-sim, 2026-12-21` : 'no steady-state session measured for this rung';
   const fr = ferRow(r), fer = ferOf(r, fr.ch, S.snr);
   document.getElementById('roFer').textContent = fer === null ? 'no row' : fer < 0.001 ? '< 0.001' : fer.toFixed(3);
@@ -117,6 +144,9 @@ function changed() {
 }
 
 /* ---------- the selector panel ---------- */
+const SHORT_WHY = { 'Needs a calibrated transmitter': 'Needs calibration', 'Withheld in limp mode': 'Limp mode',
+  'Waits for a Doppler measurement': 'Needs Doppler', 'Doppler gate: the spread is too fast': 'Doppler gate',
+  'Below its floor here': 'Below floor', 'Priced at zero here': 'Priced at zero' };
 function renderSelector() {
   const auto = pick(), shown = rungOnAir(), el = document.getElementById('selList');
   const lo = Math.log10(1), hi = Math.log10(8000);
@@ -127,8 +157,8 @@ function renderSelector() {
     const out = d.rung === shown && shown !== auto ? ' style="outline:1px dashed #86909C"' : '';
     return `<div class="sel-row ${d.rung === auto ? 'pick' : ''} ${on ? '' : 'off'}"${out}>
       <span class="r">${d.rung}</span><span class="m">${d.modulation} r${d.code_rate}</span>
-      <span class="b"><i class="ghost" style="width:${wl}%;background:${col}"></i><i style="width:${w}%;background:${col}"></i></span><span class="v">${on ? fmtBps(g) : '—'}</span>
-      ${on ? '' : `<span class="why2">${whyOff(d)}</span>`}</div>`;
+      <span class="b"><i class="ghost" style="width:${wl}%;background:${col}"></i><i style="width:${w}%;background:${col}"></i></span>${on
+        ? `<span class="v">${fmtBps(g)}</span>` : `<span class="v off" title="${whyOff(d)}">${SHORT_WHY[whyOff(d)] || whyOff(d)}</span>`}</div>`;
   }).join('');
 }
 
@@ -172,7 +202,8 @@ function startAudio() {
 }
 function toggleSound() {
   S.sound = !S.sound;
-  document.getElementById('sound').textContent = S.sound ? '■ sound off' : '▶ sound on';
+  document.getElementById('sound').lastChild.textContent = S.sound ? 'Sound off' : 'Sound on';
+  document.getElementById('sound').classList.toggle('on', S.sound);
   if (S.sound) { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); startAudio(); }
   else if (src) { try { src.stop(); } catch (e) { /* stopped */ } src = null; }
 }
@@ -227,7 +258,7 @@ function airStep(adv) {
     oc.putImageData(img, 0, 0);
   }
   ctx.drawImage(wfOff, 0, 0, w, h);
-  ctx.fillStyle = 'rgba(233,238,243,0.55)'; ctx.font = '500 10px JetBrains Mono';
+  ctx.fillStyle = 'rgba(233,238,243,0.6)'; ctx.font = NUM;
   [500, 1000, 1500, 2000, 2500].forEach(fq => { const x = (fq - F_LO) / (F_HI - F_LO) * w; ctx.fillRect(x, 0, 1, 5); ctx.fillText(fq + ' Hz', x + 3, 12); });
   drawSpec(); drawScope(); drawRx(Math.min(adv, FS));
 }
@@ -235,9 +266,9 @@ function drawSpec() {
   const { ctx, w, h } = fitCanvas(document.getElementById('specCv'));
   ctx.fillStyle = '#080A0D'; ctx.fillRect(0, 0, w, h);
   const top = 45, bot = -8, Y = v => (top - v) / (top - bot) * h;
-  ctx.strokeStyle = 'rgba(134,144,156,0.15)'; ctx.fillStyle = C.muted; ctx.font = '500 10px JetBrains Mono';
+  ctx.strokeStyle = 'rgba(134,144,156,0.15)'; ctx.fillStyle = C.muted; ctx.font = NUM;
   [0, 10, 20, 30, 40].forEach(v => { ctx.beginPath(); ctx.moveTo(0, Y(v)); ctx.lineTo(w, Y(v)); ctx.stroke(); ctx.fillText(v + ' dB', 4, Y(v) - 2); });
-  ctx.fillText('per bin above the noise floor (7.8 Hz bins)', 50, 12);
+  ctx.font = FONT; ctx.fillText('Spectrum, above the noise in each bin', 52, 13);
   if (!avgSpec) return;
   ctx.beginPath();
   for (let i = 0; i < avgSpec.length; i++) { const x = i / avgSpec.length * w, v = Y(Math.max(bot, 10 * Math.log10(avgSpec[i] + 1e-9))); i ? ctx.lineTo(x, v) : ctx.moveTo(x, v); }
@@ -254,7 +285,7 @@ function drawScope() {
     for (let i = 0; i < n; i++) { const v = a[c - n + i] || 0, x = i / n * w, y = h / 2 - v / pk * h * 0.46; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
     ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke();
   });
-  ctx.fillStyle = C.muted; ctx.font = '500 10px JetBrains Mono'; ctx.fillText('60 ms', 4, 11);
+  ctx.fillStyle = C.muted; ctx.font = NUM; ctx.fillText('60 ms', 4, 12);
 }
 
 /* ---------- the receiver model ---------- */
@@ -323,17 +354,17 @@ function chartAxes(ctx, w, h, pad, xr, yr, ylog, yfmt) {
   const Y = ylog ? v => pad.t + (Math.log10(yr[1]) - Math.log10(Math.max(v, yr[0]))) / (Math.log10(yr[1]) - Math.log10(yr[0])) * (h - pad.t - pad.b)
                  : v => pad.t + (yr[1] - v) / (yr[1] - yr[0]) * (h - pad.t - pad.b);
   ctx.fillStyle = '#080A0D'; ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = 'rgba(134,144,156,0.14)'; ctx.fillStyle = C.muted; ctx.font = '500 10px JetBrains Mono'; ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(134,144,156,0.14)'; ctx.fillStyle = C.muted; ctx.font = NUM; ctx.lineWidth = 1;
   for (let s = Math.ceil(xr[0] / 10) * 10; s <= xr[1]; s += 10) { ctx.beginPath(); ctx.moveTo(X(s), pad.t); ctx.lineTo(X(s), h - pad.b); ctx.stroke(); ctx.fillText(s + ' dB', X(s) - 12, h - 6); }
   (ylog ? [1, 10, 100, 1000, 10000].filter(v => v >= yr[0] && v <= yr[1]) : [0, 0.25, 0.5, 0.75, 1]).forEach(v => {
-    ctx.beginPath(); ctx.moveTo(pad.l, Y(v)); ctx.lineTo(w - pad.r, Y(v)); ctx.stroke(); ctx.fillText(yfmt(v), 4, Y(v) + 3); });
+    ctx.beginPath(); ctx.moveTo(pad.l, Y(v)); ctx.lineTo(w - pad.r, Y(v)); ctx.stroke(); ctx.fillText(yfmt(v), 4, Math.max(11, Y(v) + 4)); });
   return { X, Y };
 }
 function drawFer() {
   const { ctx, w, h } = fitCanvas(document.getElementById('ferCv'));
-  const { X, Y } = chartAxes(ctx, w, h, { l: 36, r: 10, t: 10, b: 20 }, [-26, 32], [0, 1], false, v => v.toFixed(2));
+  const { X, Y } = chartAxes(ctx, w, h, { l: 36, r: 10, t: 16, b: 20 }, [-26, 32], [0, 1], false, v => v.toFixed(2));
   ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(255,159,28,0.6)'; ctx.beginPath(); ctx.moveTo(X(-26), Y(0.1)); ctx.lineTo(X(32), Y(0.1)); ctx.stroke(); ctx.setLineDash([]);
-  const shown = rungOnAir(), c = CHANNELS[S.ch].fer; let missing = [];
+  const shown = rungOnAir(), c = CHANNELS[S.ch].fer; let missing = []; const tags = [];
   L.forEach(d => {
     const f = DATA.fer[String(d.rung)], row = f.rows[c];
     if (!row || row.some(v => v === null)) { missing.push(d.rung); return; }
@@ -341,12 +372,21 @@ function drawFer() {
     const g0 = f.grid[0], g1 = f.grid[f.grid.length - 1];            // measured range only: no clamped tails
     for (let s = g0; s <= g1; s += 0.25) { const v = interp(f.grid, row, s); const x = X(s), y = Y(v); s === g0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
     ctx.strokeStyle = rungColor(d.rung, L); ctx.lineWidth = d.rung === shown ? 2.6 : 1; ctx.globalAlpha = d.rung === shown ? 1 : 0.5; ctx.stroke(); ctx.globalAlpha = 1;
-    let cross = null; for (let s = -26; s <= 32; s += 0.25) if (interp(f.grid, row, s) <= 0.1) { cross = s; break; }
-    if (cross !== null) { ctx.fillStyle = rungColor(d.rung, L); ctx.fillText(String(d.rung), X(cross) - 4, Y(0.1) - 4 - (d.family === 'robust' ? 0 : 10)); }
+    let cross = null; for (let s = g0; s <= g1; s += 0.25) if (interp(f.grid, row, s) <= 0.1) { cross = s; break; }   // measured range only
+    if (cross !== null) tags.push({ x: X(cross), r: d.rung });
+  });
+  // Each row's label where it crosses the floor line, stacked upward where labels would collide.
+  ctx.font = NUM; const lanes = [];
+  tags.sort((a, b) => a.x - b.x).forEach(t => {
+    const tw = ctx.measureText(String(t.r)).width + 5;
+    let k = 0; while (lanes[k] !== undefined && lanes[k] > t.x - tw / 2) k++;
+    lanes[k] = t.x + tw / 2;
+    ctx.fillStyle = rungColor(t.r, L); ctx.globalAlpha = t.r === shown ? 1 : 0.8; ctx.font = t.r === shown ? '700 11px JetBrains Mono, monospace' : NUM;
+    ctx.fillText(String(t.r), t.x - tw / 2 + 2, Y(0.1) - 5 - k * 12); ctx.globalAlpha = 1;
   });
   ctx.strokeStyle = C.text; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(S.snr), 10); ctx.lineTo(X(S.snr), h - 20); ctx.stroke();
-  document.getElementById('ferNote').textContent = `Measured FER against SNR on the ${CHANNELS[S.ch].label} rows; the dashed line is the floor criterion, one frame in ten. ` +
-    (missing.length ? `No ${CHANNELS[S.ch].label} row for rung${missing.length > 1 ? 's' : ''} ${missing.join(', ')}: the selector prices ${missing.length > 1 ? 'them' : 'it'} on the floor rule.` : '') +
+  document.getElementById('ferNote').textContent = `Measured frame error rate against SNR on the ${chName(S.ch)} rows. The dashed line is the floor criterion, one frame in ten. ` +
+    (missing.length ? `No ${chName(S.ch)} row for rung${missing.length > 1 ? 's' : ''} ${missing.join(', ')}: the selector prices ${missing.length > 1 ? 'them' : 'it'} on the floor rule.` : '') +
     ' Coherent rows: the station chain (passband-sim); robust rows: the crawl survey (sim).';
 }
 
@@ -372,17 +412,13 @@ function drawTp() {
   if (cls) PAR.filter(p => p[0] === cls).forEach(([, s, p4, va, fr]) => { mark(s, p4, C.yellow, 'sq'); mark(s, va, C.violet, 'tri'); mark(s, fr, C.blue, 'dot'); });
   if (cls === 'WGN') Object.entries(MEASURED).forEach(([r, m]) => { const x = X(m.snr3k - 1.25), y = Y(m.bps);
     ctx.strokeStyle = C.text; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + 6, y); ctx.lineTo(x, y + 6); ctx.lineTo(x - 6, y); ctx.closePath(); ctx.stroke();
-    ctx.fillStyle = C.text; ctx.font = '500 10px JetBrains Mono'; ctx.fillText(`rung ${r}`, x - 44, y - 7); });
+    ctx.fillStyle = C.text; ctx.font = FONT; ctx.fillText(`Rung ${r}`, x - 52, y - 7); });
   ctx.strokeStyle = C.text; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(S.snr), 10); ctx.lineTo(X(S.snr), h - 20); ctx.stroke();
-  ctx.font = '500 10px JetBrains Mono';
-  [['rgba(208,245,49,0.7)', '- - line rate'], [C.lime, '— the selector\'s price'], [C.text, '◇ steady state, stack-sim'], ['#86909C', '- - Shannon, 2.65 kHz'],
-    [C.yellow, '■ PACTOR-4'], [C.violet, '▲ VARA HF'], [C.blue, '● Fractor session']]
-    .forEach(([c, t], i) => { ctx.fillStyle = c; ctx.fillText(t, 56, 22 + i * 13); });   // top left: the curves never reach it
   document.getElementById('tpNote').textContent = cls
-    ? `Points: whole sessions on the ${cls} channel of the Winlink/N5TW study (Take Three), on-air bytes; Fractor's in stack-sim, lockstep, 2026-12-08. ` +
-      'Dashed lime: the picked rung\'s line rate while keyed. Solid lime: the selector\'s price for a whole turn on the fading row. ' +
-      '◇: the station\'s measured steady state on rungs 0 and 15 (stack-sim, 2026-12-21); a session also pays for its opening.'
-    : `The incumbent study has no ${CHANNELS[S.ch].label} channel; pick AWGN (its WGN), good (MPG) or poor (MPP) to compare.`;
+    ? `Points: whole sessions on the ${cls} channel of the Winlink/N5TW study (Take Three), counting on-air bytes; Fractor's ` +
+      'in stack-sim, lockstep, 2026-12-08. The steady state is the station\'s on rungs 0 and 15 once a session has climbed ' +
+      '(stack-sim, 2026-12-21); a whole session also pays for its opening.'
+    : `The incumbent study has no ${chName(S.ch)} channel. Pick AWGN (its WGN), Good (MPG) or Poor (MPP) to compare.`;
 }
 
 /* ---------- the session toy ---------- */
@@ -411,7 +447,7 @@ function drawSess() {
   const { ctx, w, h } = fitCanvas(document.getElementById('sessCv'));
   ctx.fillStyle = '#080A0D'; ctx.fillRect(0, 0, w, h);
   const span = 240, t1 = Math.max(span, SS.t), t0 = t1 - span, X = t => (t - t0) / span * w;
-  ctx.strokeStyle = 'rgba(134,144,156,0.14)'; ctx.fillStyle = C.muted; ctx.font = '500 10px JetBrains Mono';
+  ctx.strokeStyle = 'rgba(134,144,156,0.14)'; ctx.fillStyle = C.muted; ctx.font = NUM;
   for (let s = Math.ceil(t0 / 30) * 30; s <= t1; s += 30) { ctx.beginPath(); ctx.moveTo(X(s), 0); ctx.lineTo(X(s), h); ctx.stroke(); ctx.fillText(s + ' s', X(s) + 3, h - 4); }
   const Ys = v => 18 + (32 - Math.max(-26, Math.min(32, v))) / 58 * 40;
   SS.turns.forEach(tn => {
@@ -428,17 +464,17 @@ function drawSess() {
     if (ra < SS.t) { ctx.fillStyle = 'rgba(31,209,255,0.55)'; ctx.fillRect(X(ra + 0.5), 116, Math.max(2, X(Math.min(ra + tn.reply, SS.t)) - X(ra + 0.5) - 2), 12); }
     ctx.fillStyle = C.yellow; ctx.fillRect(X(tn.t0), Ys(tn.snr) - 1, Math.max(2, X(tn.t0 + tn.key + tn.reply) - X(tn.t0)), 2);
   });
-  ctx.fillStyle = C.muted; ctx.fillText('SNR', 4, 14); ctx.fillText('key-down: one cell a frame', 4, 140); ctx.fillStyle = 'rgba(31,209,255,0.8)'; ctx.fillText('reply', 4, 126);
+  ctx.font = FONT; ctx.fillStyle = C.yellow; ctx.fillText('SNR', 4, 14); ctx.fillStyle = C.muted; ctx.fillText('Frames, one cell each', 4, 150); ctx.fillStyle = 'rgba(31,209,255,0.85)'; ctx.fillText('Reply', 4, 136);
   ctx.strokeStyle = C.text; ctx.beginPath(); ctx.moveTo(X(SS.t), 0); ctx.lineTo(X(SS.t), h - 14); ctx.stroke();
   const last = SS.turns[SS.turns.length - 1];
   document.getElementById('sStats').innerHTML = [
-    ['elapsed', SS.t.toFixed(0) + ' s'], ['delivered', (SS.bits / 8000).toFixed(1) + ' kB'],
-    ['goodput', SS.t > 0 ? fmtBps(SS.bits / SS.t) : '—'], ['frames lost', SS.frames ? (100 * SS.lost / SS.frames).toFixed(1) + '%' : '—'],
-    ['rung now', last ? last.r + (last.known ? '' : ' (no Doppler yet)') : '—'],
-  ].map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join('') + (last && !last.exact ? '<span>no measured row on this channel for this rung: moderate\'s, optimistic</span>' : '');
+    ['Elapsed', SS.t.toFixed(0) + ' s'], ['Delivered', (SS.bits / 8000).toFixed(1) + ' kB'],
+    ['Goodput', SS.t > 0 ? fmtBps(SS.bits / SS.t) : '—'], ['Frames lost', SS.frames ? (100 * SS.lost / SS.frames).toFixed(1) + '%' : '—'],
+    ['Rung now', last ? last.r + (last.known ? '' : ' (no Doppler yet)') : '—'],
+  ].map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join('') + (last && !last.exact ? '<span class="warn">No measured row for this rung on this channel: moderate\'s is used, which flatters it</span>' : '');
 }
 function sessControls() {
-  document.getElementById('sGo').onclick = () => { SS.on = !SS.on; document.getElementById('sGo').textContent = SS.on ? '❚❚ pause' : '▶ start'; if (SS.on && !SS.turns.length) sessTurn(); };
+  document.getElementById('sGo').onclick = () => { SS.on = !SS.on; document.getElementById('sGo').lastChild.textContent = SS.on ? 'Pause' : 'Start'; if (SS.on && !SS.turns.length) sessTurn(); };
   document.getElementById('sReset').onclick = () => sessReset();
   document.getElementById('sSpeed').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
     SS.speed = Number(b.dataset.v); document.querySelectorAll('#sSpeed button').forEach(x => x.classList.toggle('on', x === b)); });
@@ -450,7 +486,7 @@ function sessControls() {
   wireRepoLinks();
   await loadData(['ladder', 'selector', 'fer', 'audio']);
   L = DATA.ladder; L.forEach(d => { byRung[d.rung] = d; });
-  buildControls(); sessControls(); readHash();
+  buildControls(); buildPresets(); sessControls(); readHash();
   changed();
   document.getElementById('loadNote').textContent = '';
   requestAnimationFrame(airFrame);
