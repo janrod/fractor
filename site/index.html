@@ -25,10 +25,11 @@
   <a class="logo" href="#top"><i></i>Fractor</a>
   <nav>
     <a href="#what">Overview</a><a href="#ladder">Ladder</a><a href="#arch">Architecture</a><a href="#sky">On air</a>
-    <a href="#tests">Testing</a><a href="#par">Incumbents</a><a href="#road">History</a>
+    <a href="#tests">Testing</a><a href="#par">Incumbents</a><a href="#road">History</a><a href="station.html" class="mobonly">Station</a>
   </nav>
   <div class="end">
-    <a class="btn small primary" href="sim.html">Simulator</a>
+    <a class="navx" href="station.html">Station</a>
+    <a class="btn small primary" href="sim.html">Ladder simulator</a>
     <button class="menu" aria-label="Menu" onclick="document.getElementById('bar').classList.toggle('open')"><svg class="ic" style="stroke:var(--text)"><use href="#i-menu"/></svg></button>
   </div>
 </div></div>
@@ -42,7 +43,8 @@
         <p class="lead">A data protocol for radio amateurs that runs on a sound card and an SSB transceiver. One carrier,
           turbo-equalized, adapts across fifteen rungs as the path changes.</p>
         <div class="acts">
-          <a class="btn primary" href="sim.html">Open the simulator</a>
+          <a class="btn primary" href="sim.html">Open the ladder simulator</a>
+          <a class="btn" href="station.html">Tour the station</a>
           <a class="btn repo" data-path="">Source code</a>
         </div>
       </div>
@@ -81,7 +83,7 @@
 
 <section id="what">
   <div class="sh"><svg class="ic"><use href="#i-wave"/></svg><span class="n">01</span>Overview</div>
-  <h2>A waveform designed from scratch, under a link layer copied from the incumbents.</h2>
+  <h2>A waveform designed from scratch, under a link layer that follows the incumbents.</h2>
   <div class="grid g3 col3" style="margin-top:26px">
     <div><h3>One carrier, not OFDM</h3>
       <p>A single 2000-baud carrier through a turbo equalizer, which trades beliefs with an LDPC decoder until both agree.
@@ -116,8 +118,8 @@
 <section id="arch">
   <div class="sh"><svg class="ic"><use href="#i-layers"/></svg><span class="n">03</span>Architecture</div>
   <h2>The stack, from the operator down to the waveform.</h2>
-  <p>Marked layers are Fractor's own design. The others copy a named incumbent and change only what a measurement
-    justified. Select a layer for detail.</p>
+  <p>Layers marked <span class="kindi">Fractor design</span> are the project's own. The others follow the named
+    incumbents' published designs closely, changed only where a measurement justified it.</p>
   <div class="stack" id="stack"></div>
 </section>
 
@@ -233,7 +235,7 @@
 <footer>
   <p><strong>Fractor</strong> is source-available under the PolyForm Noncommercial License 1.0.0. It is an amateur radio
     project: operate it within your licence and your band plan.</p>
-  <p><a class="repo" data-path="">Source</a> · <a href="sim.html">Simulator</a> · <a class="repo" data-path="/blob/main/docs/RESULTS.md">Results</a>
+  <p><a class="repo" data-path="">Source</a> · <a href="sim.html">Ladder simulator</a> · <a href="station.html">Station</a> · <a class="repo" data-path="/blob/main/docs/RESULTS.md">Results</a>
     · <a class="repo" data-path="/blob/main/docs/ARCHITECTURE.md">Architecture</a> · <a class="repo" data-path="/blob/main/docs/devlog.md">Development log</a></p>
   <p class="note">Every figure on this page is generated from, or cited to, a dated record in the repository.</p>
 </footer>

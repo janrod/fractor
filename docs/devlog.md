@@ -4539,3 +4539,16 @@ one strip at the top, controls alone in the rail, presets (strong path, session 
 explanations folded away, labels in sentence case on both pages, canvas text in the sans face, the FER chart's rung
 labels stacked where they collided (rung 10's `moderate` row is under 0.1 from its first measured point, so its label
 had sat at the clamped −26 dB), and the throughput legend moved off the curves.
+
+**2026-12-25 evening (`stack-sim`/`sim`): the station tour.** At the owner's review the site gained `station.html`, a
+click-through of the operator console's five pages with numbered notes, captured from the console as shipped driving a
+real station on stack-sim (`scripts/site/console_demo.py`: Hamlib's dummy rig, JA1CALL sending 50 kB to JA2CALL).
+Three things on the way. The band card stayed dark at first because it follows the fixed API port 8310 and the
+demo had moved the station's API; a harness mismatch, not a console defect. The console's acknowledged-bytes figure
+moves only on a full report, not on a detected ACK: at +14 dB it read 1% across four rung-12 bursts, then 33%. And at
++3 and +10 dB@4k on medium seed 1 the session sat on rung 11 for eight or more bursts with only detected ACKs and the
+figure frozen (13,404 and 14,741 bytes), B hearing 6 of 6 frames at +9.9 dB; whether B decoded them is untraced
+(logs kept in `results/stacksim_console_r11_stall_2026-12-25/`, a hypothesis until traced). The Architecture section
+now shows every layer open, with chips for its facts and its basis ("Follows the incumbents" or "Fractor design"
+and the incumbents named), replacing "copied, then measured"; the simulator is the ladder simulator; and the
+receiver panel holds the last symbols between frames instead of fading to black in the clip's 0.6 s key-up.

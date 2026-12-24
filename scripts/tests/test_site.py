@@ -101,6 +101,22 @@ def test_pages_reference_only_files_that_exist():
         for n in re.findall(r"'(\w+)'", name):
             assert (SITE / "data" / f"{n}.json").exists(), n
     assert (SITE / "CNAME").read_text().strip() == "fractor.app"
+    for ref in re.findall(r"'((?:img|data)/[^']+\.(?:webp|png|jpg|wav|json))'", js):
+        assert (SITE / ref).exists(), ref
+
+
+def test_station_tour_views_match_their_screenshots():
+    """station.js declares each console screenshot's size (the page reserves its box) and places spots in percent."""
+    from PIL import Image
+    js = (SITE / "js" / "station.js").read_text()
+    views = re.findall(r"img: '(img/console/[^']+)', w: (\d+), h: (\d+)", js)
+    assert len(views) == 6
+    for ref, w, h in views:
+        assert Image.open(SITE / ref).size == (int(w), int(h)), ref
+    spots = re.findall(r"\[(\d+(?:\.\d+)?), (\d+(?:\.\d+)?), '", js)
+    assert len(spots) >= 20
+    assert all(0 < float(x) < 100 and 0 < float(y) < 100 for x, y in spots)
+    assert set(re.findall(r"\b[A-Z]{2}\d[A-Z]{3,4}\b", js)) <= {"JA1CALL", "JA2CALL"}
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node.js not installed")

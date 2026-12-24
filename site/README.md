@@ -1,6 +1,7 @@
 # fractor.app
 
-The public site: a short account of the project (`index.html`) and an interactive simulator (`sim.html`). Static
+The public site: a short account of the project (`index.html`), the ladder simulator (`sim.html`) and a tour of
+the station's console (`station.html`). Static
 files, no build step, no third-party requests; it opens from any static server (`python -m http.server -d site`).
 
 **Where the numbers come from.** Everything in `data/` is exported from the shipped code by
@@ -15,6 +16,12 @@ to place names). Re-run the export after any change to those; `scripts/tests/tes
 clear of the station's CW identification and named by place, never by the receiver's directory (which carries its
 operator's callsign); the first is the hero figure, the rest play from the map. The photos are re-encoded from
 `docs/photos` without their camera metadata. `test_site.py` checks all of it.
+
+**The console screenshots** in `img/console/` (2026-12-25) are the operator console as shipped, driving a real station
+on stack-sim: `scripts/site/console_demo.py` serves it with Hamlib's dummy rig and placeholder calls (JA1CALL sends
+50 kB to JA2CALL at +14 dB in 4 kHz), `scripts/site/console_shots.mjs` screenshots it from headless Chrome, and each
+shot was converted to WebP without metadata. Check every new shot by eye before it goes in: the snapshot audit reads
+text, not pixels. `js/station.js` places the tour's numbered spots in percent of each image.
 
 The hand-written parts are the prose, the timeline and the incumbent table, each cited to `docs/RESULTS.md`,
 `docs/devlog.md` or a dated record. The channel (Watterson two-path, white noise in 4 kHz) and the receiver views

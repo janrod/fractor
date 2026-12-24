@@ -1,17 +1,49 @@
 /* The story page: the KiwiSDR figure, ladder, stack, decode map, incumbents, timeline. */
 'use strict';
 
+// The stack, top to bottom. ours: the project's own design; otherwise it follows the named incumbents closely,
+// changed only where a measurement justified it (CLAUDE.md "Follow the incumbents").
 const LAYERS = [
-  ['Operator console', 'scripts/gui/', 'A desktop app for macOS and Linux: station settings, the waterfall, a mailbox. The station outlives its console.', 'Copies: the VARA and ARDOP GUIs, one window per station. Measured: a console crash never leaves the rig keyed.', false],
-  ['Host interface', 'fractor_tnc.py', 'A VARA-compatible TCP TNC, so Winlink clients such as Pat connect unchanged.', 'Copies VARA\'s command and data ports and its BUFFER semantics; Pat has exchanged mail over the bench radios through it.', false],
-  ['Station', 'station_v0_03.py, radio/', 'One process per radio: Hamlib rig control, the band plan checked on the dial the rig reads back, drive calibration, the CW identification.', 'A separate PTT guard un-keys the transmitter if the station dies. Drive is calibrated against the rig\'s ALC, as every incumbent sets drive once.', false],
-  ['Session and turns', 'arq/turn.py', 'Half-duplex burst turns with selective repeat, connection setup, and a silent-turn rule so both ends agree who keys next.', 'Copies the PACTOR and VARA turn structure and Mercury\'s slot arithmetic. The acknowledgement can be a spread-spectrum code the receiver detects below the noise.', false],
-  ['Rate control', 'arq/rate_control.py', 'The receiver commands the rung that maximises expected delivered bits, priced on measured frame-error rows, corrected by an outer loop.', 'Copies outer-loop link adaptation from cellular systems. Fractor\'s change is pricing every rung on its measured error curve rather than a threshold table.', true],
-  ['Wire format', 'arq/frame.py', 'Frame v9: rung, burst length, the receiver\'s report and command, a CRC on every block.', 'Specified in PROTOCOL.md, with golden vectors for all 15 rungs.', false],
-  ['The ladder', 'arq/phy.py', '8 coherent rungs (BPSK to 64-QAM) and 7 robust M-FSK rungs, each with a floor measured under one criterion: at most one frame in ten lost.', 'Two rungs (0 and 15) fly only from a calibrated transmitter, since a rig driven into its ALC breaks dense constellations.', true],
-  ['Waveform', 'modem/', 'A single carrier at 2000 baud on 1500 Hz with turbo equalization; under it a split-baud FSK family with its own acquisition preamble.', 'The project\'s bet (design.md §4): one wideband carrier resolves and recombines multipath echoes instead of losing power to nulls between OFDM subcarriers.', true],
-  ['Error correction', 'fec/', 'LDPC codes decoded by min-sum belief propagation, inside the turbo loop; a K=9 rate-1/3 convolutional code on the robust rungs.', 'The 802.11n LDPC family plus purpose-built quasi-cyclic codes for the high-rate rungs.', true],
-  ['Test harnesses', 'channel_sim/, arq/protosim.py, scripts/stacksim/', 'A Watterson fading simulator, a seeded protocol simulator, and stack-sim: whole stations through a simulated medium.', 'Lockstep stack-sim runs both stations deterministically, so a change is judged by diffing every decision against main.', true],
+  { nm: 'Operator console', code: 'scripts/gui/', ours: false, basis: ['VARA', 'ARDOP'], link: ['station.html', 'Tour the console'],
+    facts: ['macOS and Linux', 'Waterfall', 'Mailbox'],
+    ds: 'A desktop app: station settings, the band\'s waterfall and level, the contact, a mailbox for messages.',
+    more: 'The station outlives its console and answers no call until one reattaches. A console crash never leaves the rig keyed.' },
+  { nm: 'Host interface', code: 'fractor_tnc.py', ours: false, basis: ['VARA'],
+    facts: ['TCP command and data ports', 'Pat and Winlink'],
+    ds: 'A VARA-compatible TNC, so Winlink clients such as Pat connect unchanged.',
+    more: 'VARA\'s command set and its BUFFER semantics. Pat has exchanged mail over the bench radios through it.' },
+  { nm: 'Station', code: 'station_v0_03.py, radio/', ours: false, basis: ['VARA', 'PACTOR', 'ARDOP'],
+    facts: ['Hamlib', 'Band plan on the read-back dial', 'PTT guard', 'CW ID'],
+    ds: 'One process per radio: rig control, the band plan checked on the dial the rig reads back, drive calibration, identification.',
+    more: 'Drive is set once against the rig\'s ALC, as every incumbent does. A separate guard un-keys the transmitter if the station dies (0.27 s on Linux).' },
+  { nm: 'Session and turns', code: 'arq/turn.py', ours: false, basis: ['PACTOR', 'VARA', 'Mercury'],
+    facts: ['Selective repeat', 'Bursts up to 31 frames', 'ACK below the noise'],
+    ds: 'Half-duplex burst turns with selective repeat, connection setup, and a rule for silent turns so both ends agree who keys next.',
+    more: 'The turn structure of PACTOR and VARA, Mercury\'s slot arithmetic. The acknowledgement can be a spread code the sender detects below the noise, a Fractor addition.' },
+  { nm: 'Rate control', code: 'arq/rate_control.py', ours: true, basis: ['LTE outer loop'],
+    facts: ['Receiver commands the rung', 'Priced on measured error rows'],
+    ds: 'The receiver names the rung that maximises expected delivered bits, corrected by an outer loop.',
+    more: 'Outer-loop link adaptation as cellular systems run it. Fractor prices every rung on its measured frame-error curve instead of a threshold table.' },
+  { nm: 'Wire format', code: 'arq/frame.py', ours: true, basis: [],
+    facts: ['Frame v9', 'CRC on every block', 'Golden vectors, all 15 rungs'],
+    ds: 'Each frame carries its rung, the burst length, and the receiver\'s report and command.',
+    more: 'Specified in PROTOCOL.md; the vectors pin every rung\'s bits so a port can be checked against them.' },
+  { nm: 'The ladder', code: 'arq/phy.py', ours: true, basis: [],
+    facts: ['8 coherent, 7 robust', '3 bps to 6.75 kbps', '−22.7 to +23.7 dB'],
+    ds: 'Fifteen rungs, each with a floor measured under one criterion: at most one frame in ten lost.',
+    more: 'Rungs 0 and 15 fly only from a calibrated transmitter: a rig driven into its ALC breaks dense constellations.' },
+  { nm: 'Waveform', code: 'modem/', ours: true, basis: [],
+    facts: ['Single carrier', '2000 baud at 1500 Hz', 'Turbo equalization', 'M-FSK below'],
+    ds: 'One carrier with turbo equalization; under it a split-baud M-FSK family with its own acquisition preamble.',
+    more: 'The project\'s bet (design.md §4): one wideband carrier resolves and recombines multipath echoes instead of losing power to nulls between OFDM subcarriers.' },
+  { nm: 'Error correction', code: 'fec/', ours: true, basis: ['802.11n LDPC'],
+    facts: ['Min-sum decoding', 'Inside the turbo loop', 'K=9 rate-1/3 on the robust rungs'],
+    ds: 'LDPC codes decoded by belief propagation inside the turbo loop; a convolutional code on the tone rungs.',
+    more: 'The 802.11n LDPC family, plus purpose-built quasi-cyclic codes for the high-rate rungs.' },
+  { nm: 'Test harnesses', code: 'channel_sim/, arq/protosim.py, scripts/stacksim/', ours: true, basis: [],
+    facts: ['Watterson fading', 'Protocol simulator', 'Lockstep stack-sim'],
+    ds: 'A fading simulator, a seeded protocol simulator, and stack-sim: whole stations through a simulated medium.',
+    more: 'Lockstep stack-sim runs both stations deterministically, so a change is judged by diffing every decision against main.' },
 ];
 
 const TIMELINE = [
@@ -78,11 +110,14 @@ function renderLadder() {
 
 function renderStack() {
   const el = document.getElementById('stack');
-  LAYERS.forEach(([nm, code, ds, more, ours]) => {
+  LAYERS.forEach(L => {
     const d = document.createElement('div');
-    d.className = 'layer' + (ours ? ' ours' : '');
-    d.innerHTML = `<div class="nm"><b></b><div>${nm}<small>${code}</small></div></div><div class="ds"><span class="tag">${ours ? 'Designed here' : 'Copied, then measured'}</span>${ds}<div class="more">${more}</div></div>`;
-    d.onclick = () => d.classList.toggle('open');
+    d.className = 'layer' + (L.ours ? ' ours' : '');
+    const chips = `<span class="kind">${L.ours ? 'Fractor design' : 'Follows the incumbents'}</span>` +
+      (L.basis.length ? `<div class="incs">${L.basis.map(b => `<span class="inc">${b}</span>`).join('')}</div>` : '');
+    d.innerHTML = `<div class="nm"><b></b><div>${L.nm}<small>${L.code}</small></div></div>
+      <div class="ds"><p>${L.ds}</p><p class="more">${L.more}${L.link ? ` <a href="${L.link[0]}">${L.link[1]}</a>` : ''}</p><div class="facts">${L.facts.map(f => `<span>${f}</span>`).join('')}</div></div>
+      <div class="tags">${chips}</div>`;
     el.appendChild(d);
   });
 }

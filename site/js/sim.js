@@ -306,17 +306,19 @@ function drawRx(adv) {
   if (rxRung !== buf.r) { rxRung = buf.r; rxRows = []; ctx.fillStyle = '#080A0D'; ctx.fillRect(0, 0, w, h); }
   if (d.family === 'coherent') {
     const pts = CONST[d.modulation], esn0 = snrLin * 2, sd = Math.sqrt(1 / esn0 / 2), a = Math.sqrt(g);
-    ctx.fillStyle = 'rgba(8,10,13,0.16)'; ctx.fillRect(0, 0, w, h);
+    // Between frames (the clip's 0.6 s key-up) the last cloud is held, not faded to black: an empty plot reads as broken.
+    if (keyed) { ctx.fillStyle = 'rgba(8,10,13,0.09)'; ctx.fillRect(0, 0, w, h); }
     const sc = Math.min(w, h) * 0.3, cx = w / 2, cy = h / 2;
+    ctx.fillStyle = '#080A0D'; ctx.fillRect(0, 0, w, 22);
     ctx.strokeStyle = 'rgba(134,144,156,0.25)'; ctx.beginPath(); ctx.moveTo(cx - sc * 1.6, cy); ctx.lineTo(cx + sc * 1.6, cy); ctx.moveTo(cx, cy - sc * 1.6); ctx.lineTo(cx, cy + sc * 1.6); ctx.stroke();
     if (keyed) {
       ctx.fillStyle = rungColor(d.rung, L);
-      for (let i = 0; i < 40; i++) {
+      for (let i = 0; i < 60; i++) {
         const p = pts[Math.floor(RR.u() * pts.length)];
         const x = a * p[0] + sd * RR.g(), y = a * p[1] + sd * RR.g();
-        ctx.fillRect(cx + x * sc - 1, cy - y * sc - 1, 2, 2);
+        ctx.beginPath(); ctx.arc(cx + x * sc, cy - y * sc, 1.6, 0, 7); ctx.fill();
       }
-    }
+    } else { ctx.font = FONT; ctx.fillStyle = C.muted; ctx.fillText('Between frames: the last symbols held', 10, 15); }
     ctx.strokeStyle = 'rgba(233,238,243,0.8)';
     pts.forEach(p => { const x = cx + p[0] * sc, y = cy - p[1] * sc; ctx.beginPath(); ctx.moveTo(x - 3, y); ctx.lineTo(x + 3, y); ctx.moveTo(x, y - 3); ctx.lineTo(x, y + 3); ctx.stroke(); });
     document.getElementById('rxWhy').textContent = `Es/N0 ${(10 * Math.log10(esn0 * g)).toFixed(1)} dB this instant (fading gain ${(10 * Math.log10(g)).toFixed(1)} dB). ` +
