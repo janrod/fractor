@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fractor colour language</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Neutrals shared by both accents. */
+.light{--bg:#F3F0EA;--surface:#FBFAF7;--line:#D8D2C7;--rule:#1F1D1A;--text:#1F1D1A;--sub:#5A544C;--muted:#857D73}
+.dark {--bg:#141311;--surface:#1D1C19;--line:#34312C;--rule:#EDE8E1;--text:#EDE8E1;--sub:#B7AFA4;--muted:#8F877C}
+/* Set O: orange accent. The semantic hues keep away from orange: error is crimson, warning a yellow-amber. */
+.O.light{--acc:#FF4D12;--on-acc:#141311;--ok:#1E7A4C;--warn:#8A6400;--err:#C8102E;--info:#2F5E8C;--unk:#857D73}
+.O.dark {--acc:#FF5A24;--on-acc:#141311;--ok:#5CC08A;--warn:#E8B92E;--err:#FF4F6A;--info:#79A9D9;--unk:#8F877C}
+/* Set U: UV-green accent. Success moves to teal so it never reads as the accent. */
+.U.light{--acc:#C6F432;--on-acc:#141311;--ok:#0F7F6E;--warn:#975C00;--err:#D0311C;--info:#3B5BA9;--unk:#857D73}
+.U.dark {--acc:#C6F432;--on-acc:#141311;--ok:#3FC7AE;--warn:#F2A93B;--err:#FF6A52;--info:#8DA6E8;--unk:#8F877C}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E6E2DB;font-family:Archivo,system-ui,sans-serif;padding:24px;color:#1F1D1A}
+h1{font:900 34px/1 Archivo;letter-spacing:-.02em;margin-bottom:6px}
+.lede{font:400 13px/1.55 'JetBrains Mono',monospace;color:#5A544C;margin-bottom:20px;max-width:1000px}
+.wrap{display:grid;grid-template-columns:1fr;gap:24px;max-width:1280px}
+.board{background:var(--bg);color:var(--text);border:1px solid var(--line);padding:18px}
+.tag{font:700 12px 'JetBrains Mono';letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.cols{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);padding:14px;min-width:0}
+.ch{font:600 10px 'JetBrains Mono';letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:7px;margin-bottom:10px}
+.ch b{color:var(--text)}
+.sw{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.s{border:1px solid var(--line)}
+.s i{display:block;height:44px}
+.s span{display:block;font:600 9px 'JetBrains Mono';letter-spacing:.06em;padding:5px;text-transform:uppercase;color:var(--sub)}
+.s span em{display:block;font-style:normal;color:var(--muted);font-weight:400;margin-top:2px}
+.ph{font:900 24px/1.25 Archivo;letter-spacing:-.02em}
+.ph small{font:400 11px 'JetBrains Mono';color:var(--sub);margin-left:8px;letter-spacing:0}
+.row{display:flex;align-items:center;gap:8px;font:400 12px 'JetBrains Mono';padding:6px 0;border-bottom:1px dashed var(--line)}
+.row em{margin-left:auto;font-style:normal;font-size:10px;color:var(--muted)}
+.ic{width:16px;height:16px;flex:none;display:grid;place-items:center;font:700 11px 'JetBrains Mono';color:var(--surface)}
+.chip{display:inline-flex;align-items:center;gap:5px;font:700 10px 'JetBrains Mono';letter-spacing:.06em;padding:4px 8px;border:1px solid var(--line);margin:0 4px 6px 0}
+.ban{display:flex;gap:10px;padding:10px 12px;margin-bottom:8px;font:400 12px/1.4 'JetBrains Mono';border-left:4px solid}
+.ban b{font:800 13px Archivo;display:block;margin-bottom:2px}
+.hatch{background:repeating-linear-gradient(135deg,var(--unk) 0 3px,transparent 3px 6px)}
+.btn{display:inline-block;font:800 13px Archivo;padding:9px 14px;margin:0 6px 6px 0}
+.contrast{font:400 10px/1.6 'JetBrains Mono';color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<h1>Fractor: colour language</h1>
+<p class="lede">One accent (the primary action, TX and live progress) and five communication colours that never stand in for it: success, warning, error, info, unknown. Every semantic colour carries an icon, so colour is never the only signal. Set O pairs the orange accent with crimson errors and a yellow-amber warning. Set U pairs the UV-green accent with teal success, so "OK" never reads as the accent. The numbers under each set are text contrast ratios on the card surface (4.5:1 is the bar).</p>
+<div class="wrap" id="w"></div>
+<template id="t">
+<div class="board">
+  <div class="tag"></div>
+  <div class="cols">
+    <div class="card">
+      <div class="ch"><b>01</b> Palette</div>
+      <div class="sw">
+        <div class="s"><i style="background:var(--acc)"></i><span>Accent<em>action · TX</em></span></div>
+        <div class="s"><i style="background:var(--ok)"></i><span>Success<em>ok · done</em></span></div>
+        <div class="s"><i style="background:var(--warn)"></i><span>Warning<em>check this</em></span></div>
+        <div class="s"><i style="background:var(--err)"></i><span>Error<em>failed · hazard</em></span></div>
+        <div class="s"><i style="background:var(--info)"></i><span>Info<em>note · link</em></span></div>
+        <div class="s"><i class="hatch"></i><span>Unknown<em>stale · no data</em></span></div>
+      </div>
+      <div class="contrast"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><b>02</b> Phases and readiness</div>
+      <div class="ph">SENDING<small>live, in the accent's bar</small></div>
+      <div class="ph" style="color:var(--ok)">✓ DELIVERED<small>success</small></div>
+      <div class="ph" style="color:var(--err)">✕ FAILED<small>error</small></div>
+      <div class="ph" style="color:var(--warn)">! REFUSED<small>warning: fix and retry</small></div>
+      <div class="ph" style="color:var(--unk)">? STALE<small>unknown</small></div>
+      <div class="row"><span class="ic" style="background:var(--ok)">✓</span>Dial in band<em>28.5800 · JA</em></div>
+      <div class="row"><span class="ic" style="background:var(--warn)">!</span>PTT test<em>2 h ago · rerun</em></div>
+      <div class="row"><span class="ic" style="background:var(--err)">✕</span>Antenna<em>not for 21 MHz</em></div>
+    </div>
+    <div class="card">
+      <div class="ch"><b>03</b> Chips, banners and buttons</div>
+      <div>
+        <span class="chip" style="background:var(--acc);color:var(--on-acc);border-color:var(--acc)">● TX</span>
+        <span class="chip" style="color:var(--ok);border-color:var(--ok)">✓ RX</span>
+        <span class="chip hatch" style="color:var(--text)">? TX</span>
+        <span class="chip" style="color:var(--info);border-color:var(--info)">i 28.5800</span>
+      </div>
+      <div class="ban" style="border-color:var(--err);background:color-mix(in srgb,var(--err) 12%,var(--surface))"><div><b style="color:var(--err)">✕ PTT watchdog tripped</b>Un-key the radio first, then restart the station.</div></div>
+      <div class="ban" style="border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,var(--surface))"><div><b style="color:var(--warn)">! Channel busy</b>The call waits for the channel to clear.</div></div>
+      <div class="ban" style="border-color:var(--info);background:color-mix(in srgb,var(--info) 10%,var(--surface))"><div><b style="color:var(--info)">i Received 71 bytes</b>Saved to Messages.</div></div>
+      <span class="btn" style="background:var(--acc);color:var(--on-acc)">CALL JA1CALL →</span>
+      <span class="btn" style="border:1px solid var(--rule)">STOP ■</span>
+      <span class="btn" style="background:var(--err);color:#fff">FORCE-KILL</span>
+    </div>
+  </div>
+</div>
+</template>
+<script>
+function hex(c){c=c.trim().replace('#','');return [0,2,4].map(i=>parseInt(c.substr(i,2),16)/255)}
+function lum(rgb){return rgb.map(v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)).reduce((a,v,i)=>a+v*[0.2126,0.7152,0.0722][i],0)}
+function cr(a,b){const x=lum(hex(a)),y=lum(hex(b));return ((Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)).toFixed(1)}
+const sets=[["O","light","O · Orange accent · light"],["O","dark","O · Orange accent · dark"],["U","light","U · UV-green accent · light"],["U","dark","U · UV-green accent · dark"]];
+const w=document.getElementById("w"),t=document.getElementById("t");
+for(const [s,m,label] of sets){
+  const n=t.content.cloneNode(true),b=n.querySelector(".board");b.classList.add(s,m);n.querySelector(".tag").textContent=label;w.appendChild(n);
+  const cs=getComputedStyle(b),sf=cs.getPropertyValue('--surface');
+  const k=["acc","ok","warn","err","info"].map(v=>v+" "+cr(cs.getPropertyValue('--'+v),sf)).join(" · ");
+  b.querySelector(".contrast").textContent="text on the card: "+k+" · accent fill and its text "+cr(cs.getPropertyValue('--acc'),cs.getPropertyValue('--on-acc'));
+}
+</script>
+</body>
+</html>

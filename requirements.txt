@@ -1,0 +1,13 @@
+numpy>=1.26
+scipy>=1.12
+matplotlib>=3.8
+pytest>=8.0
+# The station on air (`scripts/stations/station_v0_03.py`): the sound card through PortAudio and
+# serial-line PTT. macOS wheels of sounddevice bundle PortAudio; Linux needs the system library
+# (`apt install libportaudio2`). Hamlib's `rigctld` comes from the OS package manager. Every import
+# of these is guarded, so the suite and `--dry-run` run without them.
+sounddevice>=0.4
+pyserial>=3.5
+# The operator UI (`fractor ui`, `scripts/gui/`): a runtime requirement since 2026-11-21 (owner: the release ships
+# with the UI; prd_alpha_operator_ui_and_installer.md §8.4). 3.x for ui.run(root=...).
+nicegui>=3.0,<4

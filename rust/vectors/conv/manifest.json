@@ -1,0 +1,137 @@
+{
+ "layout": "llr (f64 n); then if known: mask (u8 k), values (u8 k), conf (f64 k, inf = hard); then the decoded bits (u8 k)",
+ "cases": {
+  "r4_9dB_0": {
+   "K": 9,
+   "polys": [
+    367,
+    435,
+    457
+   ],
+   "n_llr": 312,
+   "k": 96,
+   "has_known": true,
+   "n_hard": 7
+  },
+  "r4_9dB_1": {
+   "K": 9,
+   "polys": [
+    367,
+    435,
+    457
+   ],
+   "n_llr": 312,
+   "k": 96,
+   "has_known": true,
+   "n_hard": 7
+  },
+  "r4_9dB_2": {
+   "K": 9,
+   "polys": [
+    367,
+    435,
+    457
+   ],
+   "n_llr": 312,
+   "k": 96,
+   "has_known": true,
+   "n_hard": 7
+  },
+  "r4_12dB_0": {
+   "K": 9,
+   "polys": [
+    367,
+    435,
+    457
+   ],
+   "n_llr": 312,
+   "k": 96,
+   "has_known": true,
+   "n_hard": 7
+  },
+  "r4_12dB_1": {
+   "K": 9,
+   "polys": [
+    367,
+    435,
+    457
+   ],
+   "n_llr": 312,
+   "k": 96,
+   "has_known": true,
+   "n_hard": 7
+  },
+  "r4_12dB_2": {
+   "K": 9,
+   "polys": [
+    367,
+    435,
+    457
+   ],
+   "n_llr": 312,
+   "k": 96,
+   "has_known": true,
+   "n_hard": 7
+  },
+  "r7_8dB_0": {
+   "K": 9,
+   "polys": [
+    367,
+    435,
+    457
+   ],
+   "n_llr": 2940,
+   "k": 972,
+   "has_known": false,
+   "n_hard": 0
+  },
+  "r7_11dB_0": {
+   "K": 9,
+   "polys": [
+    367,
+    435,
+    457
+   ],
+   "n_llr": 2940,
+   "k": 972,
+   "has_known": false,
+   "n_hard": 0
+  },
+  "r14_11dB_0": {
+   "K": 9,
+   "polys": [
+    367,
+    435,
+    457
+   ],
+   "n_llr": 2940,
+   "k": 972,
+   "has_known": false,
+   "n_hard": 0
+  },
+  "r14_14dB_0": {
+   "K": 9,
+   "polys": [
+    367,
+    435,
+    457
+   ],
+   "n_llr": 2940,
+   "k": 972,
+   "has_known": false,
+   "n_hard": 0
+  },
+  "derived_soft_and_hard": {
+   "K": 9,
+   "polys": [
+    367,
+    435,
+    457
+   ],
+   "n_llr": 2940,
+   "k": 972,
+   "has_known": true,
+   "n_hard": 48
+  }
+ }
+}

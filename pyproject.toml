@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fractor"
+version = "0.1.0.dev0"
+description = "Fractor, Free Rate-Adaptive Coded Teleprinting Over Radio: an HF data protocol with a single-carrier turbo-equalized PHY and an M-FSK robust family."
+requires-python = ">=3.11"
+readme = "README.md"
+license = { text = "PolyForm-Noncommercial-1.0.0" }
+authors = [{ name = "Jan Rod" }]
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.12",
+    "matplotlib>=3.8",
+    "sounddevice>=0.4",
+    "pyserial>=3.5",
+    "nicegui>=3.0,<4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "hypothesis>=6.100"]
+
+# Phases live in separate top-level packages (CLAUDE.md conventions): a flat layout, so setuptools
+# is told which directories are packages (its automatic discovery refuses a flat layout with
+# several top-level packages, which is what made `pip install -e .` fail). The documented install
+# is still `pip install -r requirements.txt`; the scripts run from the checkout.
+[tool.setuptools.packages.find]
+include = ["arq*", "channel_sim*", "fec*", "modem*", "net*", "radio*"]
+
+# The frozen wire constants the stack loads (W-v5 step B1, fec/wire_rng.py).
+[tool.setuptools.package-data]
+fec = ["wire_tables.npz"]
+
+[tool.pytest.ini_options]
+# Make `pytest` from the repo root import the top-level phase packages reliably.
+pythonpath = ["."]
+testpaths = ["channel_sim", "modem", "fec", "radio", "arq", "net", "scripts"]
+addopts = "-q"
+markers = [
+    "slow: tests taking ~20 s or more single-process (end-to-end pipelines, session sims, the par bench). The full suite runs them; `-m \"not slow\"` is the fast inner loop, never the pre-merge gate.",
+]

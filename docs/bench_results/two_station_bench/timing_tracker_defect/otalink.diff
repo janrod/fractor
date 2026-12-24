@@ -1,0 +1,43 @@
+--- /Users/user/Dev/fractor/modem/otalink.py	2026-09-10 21:57:43
++++ otalink_patched.py	2026-09-12 09:41:39
+@@ -156,6 +156,10 @@
+     # runs and resamples the data at the drifted instants. Harmless at zero drift
+     # (fits ~0 slope), so it is on by default.
+     track_timing: bool = True
++    # Minimum t-statistic (|slope| / its LS standard error over the frame's known runs)
++    # for the tracker's slope to be applied; below it only the mean offset is kept. See
++    # :meth:`OTALink._track_timing`. 0 restores the ungated fit.
++    track_slope_t_min: float = 4.0
+     # Fine residual-CFO refinement from the known (preamble+pilot) symbols.
+     # Schmidl-Cox pins CFO only to ~0.1-0.5 Hz; a spread turbo frame is R symbols
+     # longer, so even a few-tenths-Hz residual accumulates enough phase across the
+@@ -816,8 +820,27 @@
+ 
+         if len(jc) < 2:
+             return (offs[0] if offs else 0.0), 0.0
+-        A = np.vstack([np.ones(len(jc)), np.array(jc)]).T
+-        a, b = np.linalg.lstsq(A, np.array(offs), rcond=None)[0]
++        jc_a, offs_a = np.array(jc), np.array(offs)
++        A = np.vstack([np.ones(jc_a.size), jc_a]).T
++        a, b = np.linalg.lstsq(A, offs_a, rcond=None)[0]
++        if jc_a.size >= 3:
++            # Adopt the slope only when it stands out from the run-to-run scatter. On a
++            # dispersive receive channel each short pilot run's timing peak wanders by
++            # several samples for data-dependent reasons (measured: 3.9-sample std over
++            # the 7 runs of a rung-0 frame through the FTX-1F, 1.0 through the TX-500),
++            # and a line through that scatter has a slope of hundreds of ppm with a
++            # t-statistic of ~1. `_timing_score` cannot reject it: the ramp was fitted
++            # to the same pilots it is scored on, so it wins by +0.0..+1.8% about half
++            # the time and the adopted ramp then breaks an otherwise-clean decode
++            # (measured: 13 of 14 adopted frames failed on the FTX twin at true 0 ppm,
++            # 0 of 34 non-adopted; 3 real captures recovered, none lost). Genuine drift
++            # passes easily -- t = 6.6..9.2 at 30 ppm on rung 8, 4.5..18 at 200 ppm on
++            # rung 0 -- and below that the per-frame offset `a` carries the burst.
++            resid = offs_a - (a + b * jc_a)
++            sigma = float(np.sqrt(np.sum(resid ** 2) / (jc_a.size - 2)))
++            se_b = sigma / float(np.sqrt(np.sum((jc_a - jc_a.mean()) ** 2)))
++            if abs(b) < self.cfg.track_slope_t_min * se_b:
++                b, a = 0.0, float(offs_a.mean())
+         return float(a), float(b)
+ 
+     def _refine_cfo(

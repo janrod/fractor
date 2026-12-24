@@ -1,0 +1,30 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+results/
+plots/
+.DS_Store
+
+# commercial font (Grilli Type) — deployed out-of-band (rsync), not committed
+scripts/gui/assets/fonts/GT-Planar-VF.woff2
+.claude/
+.vscode/
+
+# bench helper compiled locally from codec_level.swift (swiftc -O codec_level.swift -o codec_level)
+docs/bench_results/two_station_bench/codec_level
+
+# station identity and rig wiring — operator- and machine-specific (see .env.example)
+.env
+fractor.toml
+
+# Rust port crates: build output
+rust/crates/*/target/
+# frozen-app build output (packaging spike)
+packaging/dist/
+packaging/build/
+
+# The public site build (scripts/site/publish_pages.sh)
+dist/pages/

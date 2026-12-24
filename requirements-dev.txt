@@ -1,0 +1,13 @@
+# Test-only dependencies, installed on top of requirements.txt. Runtime deps stay there.
+#   pip install -r requirements-dev.txt
+#
+# hypothesis: drives the untrusted-parser fuzz tests (WS-T T9); without it they skip.
+# nicegui: the operator GUI's own dep (README "GUI"); pyserial is a station dep now in
+#   requirements.txt. scripts/gui/tests import the GUI at module level, so without them the suite
+#   fails at collection.
+# pytest-xdist: the full suite took 87.5 min single-process on a loaded 4-vCPU box
+#   (2026-09-23); the laptop runs it with `-n 8`.
+-r requirements.txt
+hypothesis>=6.100
+nicegui
+pytest-xdist

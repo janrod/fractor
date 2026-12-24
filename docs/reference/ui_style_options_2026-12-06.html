@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fractor style options</title>
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@200;300;400;500;600;700&family=Doto:wght@600;800&family=JetBrains+Mono:wght@200;300;400;500&family=Michroma&family=IBM+Plex+Mono:wght@400;500;600&family=Archivo:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E9E6E1;font-family:Inter,system-ui,sans-serif;padding:28px;color:#1C1B19}
+h1{font:600 36px/1.05 Inter;letter-spacing:-.03em;margin-bottom:8px}
+.lede{font:400 14px/1.55 Inter;color:#5C5850;max-width:980px;margin-bottom:26px}
+.opt-title{font:600 22px Inter;letter-spacing:-.02em;margin:34px 0 4px}
+.opt-sub{font:400 13px/1.5 Inter;color:#5C5850;margin-bottom:12px;max-width:980px}
+.pair{display:grid;grid-template-columns:1fr;gap:18px;max-width:1280px}
+
+/* ───────────── shared structure ───────────── */
+.board{position:relative;overflow:hidden;padding:20px;color:var(--text);background:var(--bg)}
+.hdr{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.logo{font-weight:700;font-size:19px;letter-spacing:-.02em}
+.logo span{color:var(--acc)}
+.tabs{display:flex;gap:4px;flex:1;margin-left:8px}
+.tab{font-size:13px;padding:7px 13px;color:var(--sub)}
+.chips{display:flex;gap:6px;align-items:center}
+.chip{font-size:12px;padding:5px 11px;color:var(--sub)}
+.tiles{display:grid;grid-template-columns:1fr 1.35fr 1.15fr;gap:14px;position:relative}
+.card{padding:16px;min-width:0;display:flex;flex-direction:column;min-height:318px;position:relative}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:12px;color:var(--muted)}
+.ch b{color:var(--text);font-weight:600;font-size:14px}
+.ch b em{font-style:normal;color:var(--muted);font-weight:500;margin-right:7px}
+.row{display:flex;align-items:center;gap:9px;font-size:13px;padding:6px 0}
+.row em{margin-left:auto;font-style:normal;color:var(--muted);font-size:12px}
+.ok{width:16px;height:16px;border-radius:50%;background:var(--ok-fill,var(--ok));display:grid;place-items:center;color:#fff;font-size:10px;flex:none}
+.wn{width:16px;height:16px;border-radius:50%;background:var(--warn-fill,var(--warn));display:grid;place-items:center;color:#fff;font-size:10px;flex:none}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);margin-top:auto;padding:3px;gap:3px}
+.seg > span{text-align:center;font-size:12px;padding:7px 0;color:var(--sub)}
+.btnp{margin-top:10px;display:flex;justify-content:center;align-items:center;gap:8px;font-weight:600;font-size:14px;padding:11px}
+.btng{margin-top:8px;text-align:center;font-size:13px;padding:9px;color:var(--text)}
+.state{font-size:34px;font-weight:600;letter-spacing:-.03em;margin:2px 0 3px}
+.note{font-size:12px;color:var(--sub);margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi .v{font-size:22px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:11px;color:var(--muted);font-weight:400;margin-left:2px}
+.kpi .l{font-size:11px;color:var(--muted);margin-top:2px}
+.big{display:flex;align-items:baseline;gap:8px;margin:16px 0 4px}
+.big .n{font-size:56px;line-height:.9;font-weight:300;letter-spacing:-.04em}
+.big .t{font-size:12px;color:var(--muted)}
+.bar{height:8px;background:var(--track);margin:8px 0 10px;overflow:hidden}
+.bar b{display:block;height:100%;width:70%;background:var(--acc-fill)}
+.ribbon{display:flex;gap:4px;align-items:flex-end;height:40px;margin-top:auto}
+.ribbon > span{flex:1;background:var(--track)}
+.ribbon > span.tx{background:var(--acc-fill)}
+.wf{flex:1;min-height:118px;overflow:hidden;position:relative;background:var(--wf)}
+.spec{height:44px;margin:4px 0 8px}
+.spec polyline{fill:none;stroke:var(--text);stroke-width:1.5}
+.axis{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px}
+/* token strip */
+.tokens{display:grid;grid-template-columns:1.1fr 1fr 1.2fr 1fr 1.3fr;gap:14px;margin-top:14px}
+.tk{padding:14px;min-width:0;position:relative}
+.tk h4{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:10px;letter-spacing:.02em}
+.sw{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sw i{display:block;height:34px}
+.sw span{display:block;font-size:9px;color:var(--muted);margin-top:3px}
+.ty div{line-height:1.25}
+.bt{display:flex;flex-direction:column;gap:7px}
+.bt > span{font-size:12px;font-weight:600;padding:8px;text-align:center}
+.cp{display:flex;flex-wrap:wrap;gap:6px}
+.cp > span{font-size:11px;padding:4px 10px}
+.al{display:flex;flex-direction:column;gap:6px}
+.al > span{font-size:12px;padding:8px 10px;display:flex;gap:8px;align-items:center}
+
+/* ───────────── OPTION 1 · SOFT STUDIO ───────────── */
+.s1.light{--bg:#F4F1EC;--surf:#FFFFFF;--line:#E6E0D7;--text:#1F1D1A;--sub:#5E5951;--muted:#9A938A;--acc:#E2582F;--acc-fill:#E2582F;--on-acc:#fff;--track:#EFEAE3;--ok:#2E8A57;--warn:#C98A12;--err:#C8312A;--info:#3D6FA6;--wf:linear-gradient(90deg,#FFF 0 7%,#F8D9CC 7% 66%,#FFF 66%);--shadow:0 1px 2px rgba(40,30,20,.05),0 8px 24px rgba(40,30,20,.07)}
+.s1.dark{--bg:#1A1917;--surf:#24221F;--line:#35322D;--text:#F1EDE7;--sub:#BDB6AC;--muted:#8A8379;--acc:#F0683D;--acc-fill:#F0683D;--on-acc:#1A1917;--track:#302D29;--ok:#5DC28A;--warn:#E9B13C;--err:#FF6A5C;--info:#7FA9DA;--wf:linear-gradient(90deg,#24221F 0 7%,#5A2E20 7% 66%,#24221F 66%);--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35)}
+.s1{font-family:Inter}
+.s1 .card,.s1 .tk{background:var(--surf);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.s1 .tab.on{background:var(--surf);color:var(--text);border-radius:10px;box-shadow:var(--shadow);font-weight:600}
+.s1 .chip{background:var(--surf);border:1px solid var(--line);border-radius:999px}
+.s1 .chip.tx{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.s1 .seg{background:var(--track);border-radius:12px}
+.s1 .seg > span.on{background:var(--surf);border-radius:9px;color:var(--text);font-weight:600;box-shadow:var(--shadow)}
+.s1 .btnp{background:var(--acc);color:var(--on-acc);border-radius:12px;box-shadow:0 6px 18px color-mix(in srgb,var(--acc) 35%,transparent)}
+.s1 .btng{border:1px solid var(--line);border-radius:12px}
+.s1 .bar,.s1 .bar b{border-radius:99px}
+.s1 .ribbon > span{border-radius:4px}
+.s1 .wf{border-radius:10px}
+.s1 .cp > span{border-radius:99px;border:1px solid var(--line)}
+.s1 .al > span{border-radius:10px}
+.s1 .bt > span{border-radius:10px}
+.s1 .sw i{border-radius:8px}
+
+/* ───────────── OPTION 2 · FROSTED ───────────── */
+.s2.light{--bg:#EFE7DD;--surf:rgba(255,255,255,.55);--line:rgba(255,255,255,.75);--text:#1E1C1A;--sub:#57524B;--muted:#938B80;--acc:#F26A21;--acc-fill:linear-gradient(90deg,#FF9A3D,#F04E1E);--on-acc:#fff;--track:rgba(30,28,26,.08);--ok:#2F8A5B;--warn:#B98010;--err:#C9302C;--info:#3C6EA8;--wf:linear-gradient(90deg,transparent 0 7%,rgba(242,106,33,.35) 7% 66%,transparent 66%);--orb:radial-gradient(circle at 50% 50%,#FF8A2B 0%,rgba(255,138,43,.55) 30%,rgba(255,138,43,0) 65%);--ink:#1E1C1A;--ink-text:#F6F1EA}
+.s2.dark{--bg:#171513;--surf:rgba(40,36,32,.55);--line:rgba(255,255,255,.10);--text:#F3EEE7;--sub:#C3BBB0;--muted:#8E867B;--acc:#FF7A2E;--acc-fill:linear-gradient(90deg,#FFA04A,#FF5A1F);--on-acc:#171513;--track:rgba(255,255,255,.08);--ok:#62C890;--warn:#EDB44A;--err:#FF6B5E;--info:#86AEE0;--wf:linear-gradient(90deg,transparent 0 7%,rgba(255,122,46,.35) 7% 66%,transparent 66%);--orb:radial-gradient(circle at 50% 50%,#FF7A2E 0%,rgba(255,122,46,.45) 30%,rgba(255,122,46,0) 65%);--ink:#F3EEE7;--ink-text:#171513}
+.s2{font-family:Manrope}
+.s2::before{content:"";position:absolute;width:620px;height:620px;right:-120px;top:-180px;background:var(--orb);filter:blur(10px);opacity:.9}
+.s2::after{content:"";position:absolute;width:420px;height:420px;left:-140px;bottom:-200px;background:var(--orb);filter:blur(30px);opacity:.45}
+.s2 .hdr,.s2 .tiles,.s2 .tokens{position:relative;z-index:1}
+.s2 .card,.s2 .tk{background:var(--surf);border:1px solid var(--line);border-radius:26px;backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2)}
+.s2 .logo{font-weight:600}
+.s2 .tab{border-radius:999px}
+.s2 .tab.on{background:var(--ink);color:var(--ink-text);font-weight:600}
+.s2 .chip{background:var(--surf);border:1px solid var(--line);border-radius:999px;backdrop-filter:blur(12px)}
+.s2 .chip.tx{background:var(--acc-fill);color:#fff;border:0}
+.s2 .state{font-weight:300;font-size:38px}
+.s2 .kpi .v{font-weight:400}
+.s2 .big .n{font-weight:200;font-size:64px}
+.s2 .seg{background:var(--track);border-radius:999px}
+.s2 .seg > span.on{background:var(--ink);color:var(--ink-text);border-radius:999px;font-weight:600}
+.s2 .btnp{background:var(--ink);color:var(--ink-text);border-radius:999px;justify-content:space-between;padding:8px 8px 8px 18px}
+.s2 .btnp i.disc{width:30px;height:30px;border-radius:50%;background:var(--acc-fill);display:grid;place-items:center;color:#fff;font-style:normal}
+.s2 .btng{border:1px solid var(--line);border-radius:999px;background:var(--surf)}
+.s2 .bar,.s2 .bar b{border-radius:99px}
+.s2 .ribbon > span{border-radius:8px}
+.s2 .wf{border-radius:18px}
+.s2 .cp > span{border-radius:99px;background:var(--surf);border:1px solid var(--line)}
+.s2 .al > span{border-radius:999px;background:var(--surf);border:1px solid var(--line)}
+.s2 .bt > span{border-radius:999px}
+.s2 .sw i{border-radius:14px}
+
+/* ───────────── OPTION 3 · INSTRUMENT ───────────── */
+.s3.dark{--bg:radial-gradient(120% 90% at 10% 0%,#3B2A20 0%,#1A1715 45%,#121110 100%);--surf:#1B1A18;--line:#2C2A27;--text:#ECE8E2;--sub:#B4ADA3;--muted:#7F786E;--acc:#FF4B1F;--acc-fill:#FF4B1F;--on-acc:#121110;--track:#2A2825;--ok:#57C08A;--warn:#F0B23E;--err:#FF5A4E;--info:#7EA6D6;--wf:linear-gradient(90deg,transparent 0 7%,rgba(255,75,31,.6) 7% 66%,transparent 66%);--shadow:0 18px 40px rgba(0,0,0,.45),0 2px 0 rgba(255,255,255,.02) inset}
+.s3.light{--bg:radial-gradient(120% 90% at 10% 0%,#F7E6DA 0%,#EFEBE5 45%,#E7E3DD 100%);--surf:#F9F7F4;--line:#E3DED6;--text:#1D1B19;--sub:#5B564F;--muted:#968F85;--acc:#F04416;--acc-fill:#F04416;--on-acc:#fff;--track:#E9E4DD;--ok:#2B8656;--warn:#B57C0C;--err:#C42C26;--info:#386BA3;--wf:linear-gradient(90deg,transparent 0 7%,rgba(240,68,22,.45) 7% 66%,transparent 66%);--shadow:0 14px 34px rgba(60,40,20,.12)}
+.s3{font-family:Inter}
+.s3 .card,.s3 .tk{background:var(--surf);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.s3 .ch,.s3 .tab,.s3 .chip,.s3 .kpi .l,.s3 .axis,.s3 .tk h4,.s3 .seg > span,.s3 .note{font-family:'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase}
+.s3 .ch{font-size:11px}
+.s3 .ch b{font-family:'JetBrains Mono';font-size:11px;font-weight:500}
+.s3 .ch b em{font-style:normal;color:var(--muted);margin-right:6px}
+.s3 .logo{font-family:Doto;font-weight:800;font-size:22px;letter-spacing:.04em}
+.s3 .tab{font-size:11px}
+.s3 .tab.on{color:var(--text);border-bottom:2px solid var(--acc)}
+.s3 .chip{font-size:10px;border:1px solid var(--line);border-radius:999px}
+.s3 .chip.tx{color:var(--acc);border-color:var(--acc)}
+.s3 .chip.tx::before{content:"● "}
+.s3 .state{font-family:Doto;font-weight:800;font-size:40px;letter-spacing:.03em}
+.s3 .kpi .v{font-family:Doto;font-weight:800;font-size:28px;letter-spacing:.02em}
+.s3 .big .n{font-family:Doto;font-weight:800;font-size:68px;color:var(--acc)}
+.s3 .ok,.s3 .wn{width:8px;height:8px;font-size:0}
+.s3 .seg{border:1px solid var(--line);border-radius:999px}
+.s3 .seg > span{font-size:10px}
+.s3 .seg > span.on{color:var(--acc)}
+.s3 .btnp{border:1.5px solid var(--acc);color:var(--acc);border-radius:999px;font-family:'JetBrains Mono';font-size:12px;letter-spacing:.08em}
+.s3 .btng{border:1px solid var(--line);border-radius:999px;font-family:'JetBrains Mono';font-size:11px;letter-spacing:.08em;color:var(--sub)}
+.s3 .bar{height:6px;background:repeating-linear-gradient(90deg,var(--track) 0 4px,transparent 4px 7px)}
+.s3 .bar b{background:repeating-linear-gradient(90deg,var(--acc) 0 4px,transparent 4px 7px)}
+.s3 .ribbon > span{background:repeating-linear-gradient(0deg,var(--track) 0 3px,transparent 3px 5px)}
+.s3 .ribbon > span.tx{background:repeating-linear-gradient(0deg,var(--acc) 0 3px,transparent 3px 5px)}
+.s3 .wf{border-radius:12px;background:var(--wf);-webkit-mask:radial-gradient(circle,#000 1.1px,transparent 1.3px) 0 0/5px 5px;mask:radial-gradient(circle,#000 1.1px,transparent 1.3px) 0 0/5px 5px}
+.s3 .spec polyline{stroke-dasharray:1.5 3;stroke-width:2}
+.s3 .cp > span{border-radius:99px;border:1px solid var(--line);font-family:'JetBrains Mono';font-size:10px}
+.s3 .al > span{border-radius:12px;border:1px solid var(--line);font-family:'JetBrains Mono';font-size:11px}
+.s3 .bt > span{border-radius:999px;font-family:'JetBrains Mono';font-size:11px;letter-spacing:.08em}
+.s3 .sw i{border-radius:10px}
+
+/* ───────────── OPTION 4 · RETROFUTURIST ───────────── */
+.s4.light{--bg:#EFE3CC;--surf:#FAF2E3;--line:#E1D2B8;--text:#2A1D15;--sub:#5E4A3A;--muted:#957F69;--acc:#E4602A;--acc-fill:#E4602A;--on-acc:#FFF6EA;--track:#EADCC3;--ok:#3F7D5A;--warn:#B57A12;--err:#B8322A;--info:#2F6E7A;--st1:#B5462A;--st2:#E4602A;--st3:#F2A33A;--wf:linear-gradient(90deg,transparent 0 7%,#F2A33A 7% 30%,#E4602A 30% 48%,#B5462A 48% 66%,transparent 66%)}
+.s4.dark{--bg:#1B1410;--surf:#2A1F18;--line:#3C2E23;--text:#F4E8D4;--sub:#CDBBA2;--muted:#94806B;--acc:#F07236;--acc-fill:#F07236;--on-acc:#1B1410;--track:#3A2C21;--ok:#7CC39A;--warn:#F2B04A;--err:#FF6E5C;--info:#7FC0C8;--st1:#C4502E;--st2:#F07236;--st3:#F6B24C;--wf:linear-gradient(90deg,transparent 0 7%,#F6B24C 7% 30%,#F07236 30% 48%,#C4502E 48% 66%,transparent 66%)}
+.s4{font-family:'IBM Plex Mono',monospace}
+.s4 .card,.s4 .tk{background:var(--surf);border:2px solid var(--line);border-radius:40px;corner-shape:squircle;padding-top:26px;overflow:hidden}
+.s4 .card::before,.s4 .tk::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:linear-gradient(180deg,var(--st1) 0 33%,var(--st2) 33% 66%,var(--st3) 66%)}
+.s4 .logo{font-family:Michroma;font-size:17px;letter-spacing:.12em;text-transform:uppercase}
+.s4 .logo span{color:var(--st3)}
+.s4 .tab{font-family:Michroma;font-size:10px;letter-spacing:.12em;text-transform:uppercase;border-radius:18px;corner-shape:squircle}
+.s4 .tab.on{background:var(--text);color:var(--bg)}
+.s4 .chip{border:2px solid var(--line);border-radius:14px;corner-shape:squircle;font-size:11px}
+.s4 .chip.tx{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.s4 .ch{font-family:Michroma;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.s4 .ch b{font-family:Michroma;font-size:11px;letter-spacing:.14em}
+.s4 .ch b em{font-style:normal;color:var(--acc);margin-right:6px}
+.s4 .state{font-family:Michroma;font-size:30px;letter-spacing:.06em;text-transform:uppercase}
+.s4 .kpi .v{font-family:'IBM Plex Mono';font-weight:600}
+.s4 .big .n{font-family:Michroma;font-weight:400;font-size:54px;letter-spacing:.02em;color:var(--acc)}
+.s4 .seg{border:2px solid var(--line);border-radius:22px;corner-shape:squircle}
+.s4 .seg > span{font-family:Michroma;font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+.s4 .seg > span.on{background:var(--text);color:var(--bg);border-radius:16px;corner-shape:squircle}
+.s4 .btnp{background:var(--acc);color:var(--on-acc);border-radius:24px;corner-shape:squircle;font-family:Michroma;font-size:12px;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 4px 0 var(--st1)}
+.s4 .btng{border:2px solid var(--line);border-radius:24px;corner-shape:squircle;font-family:Michroma;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.s4 .bar{height:12px;border-radius:12px;corner-shape:squircle}
+.s4 .bar b{background:linear-gradient(90deg,var(--st3),var(--st2) 60%,var(--st1));border-radius:12px;corner-shape:squircle}
+.s4 .ribbon > span{border-radius:10px 10px 4px 4px;corner-shape:squircle}
+.s4 .ribbon > span.tx{background:linear-gradient(180deg,var(--st3),var(--st2) 55%,var(--st1))}
+.s4 .wf{border-radius:28px;corner-shape:squircle}
+.s4 .cp > span{border:2px solid var(--line);border-radius:12px;corner-shape:squircle}
+.s4 .al > span{border:2px solid var(--line);border-radius:18px;corner-shape:squircle}
+.s4 .bt > span{border-radius:18px;corner-shape:squircle;font-family:Michroma;font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+.s4 .sw i{border-radius:16px;corner-shape:squircle}
+.s4 .ok,.s4 .wn{border-radius:6px;corner-shape:squircle}
+
+/* ───────────── OPTION 0 · EDITORIAL GRID (the first board) ───────────── */
+.s0.light{--bg:#F3F0EA;--surf:#FBFAF7;--line:#D8D2C7;--text:#1F1D1A;--sub:#5A544C;--muted:#8A8278;--acc:#FF4D12;--acc-fill:#FF4D12;--on-acc:#141311;--track:#E5DFD5;--ok:#1E7A4C;--warn:#8A6400;--err:#C8102E;--info:#2F5E8C;--wf:linear-gradient(90deg,transparent 0 7%,rgba(255,77,18,.35) 7% 66%,transparent 66%)}
+.s0.dark{--bg:#141311;--surf:#1D1C19;--line:#34312C;--text:#EDE8E1;--sub:#B7AFA4;--muted:#8F877C;--acc:#FF5A24;--acc-fill:#FF5A24;--on-acc:#141311;--track:#2C2925;--ok:#5CC08A;--warn:#E8B92E;--err:#FF4F6A;--info:#79A9D9;--wf:linear-gradient(90deg,transparent 0 7%,rgba(255,90,36,.35) 7% 66%,transparent 66%)}
+.s0{font-family:'JetBrains Mono',monospace}
+.s0 .hdr{border-bottom:2px solid var(--text);padding-bottom:10px}
+.s0 .logo{font-family:Archivo;font-weight:900;font-size:22px;letter-spacing:-.03em;text-transform:uppercase}
+.s0 .tab{font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.s0 .tab.on{background:var(--text);color:var(--bg)}
+.s0 .chip{font-size:10px;letter-spacing:.06em;border:1px solid var(--line)}
+.s0 .chip.tx{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.s0 .card,.s0 .tk{background:var(--surf);border:1px solid var(--line)}
+.s0 .ch{font-size:10px;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:7px}
+.s0 .ch b{font-size:10px;font-weight:600}
+.s0 .row{border-bottom:1px dashed var(--line);font-size:12px}
+.s0 .ok,.s0 .wn{border-radius:50%;width:9px;height:9px;font-size:0}
+.s0 .state{font-family:Archivo;font-weight:900;font-size:40px;text-transform:uppercase}
+.s0 .kpi .v{font-weight:600;font-size:24px}
+.s0 .kpi .l,.s0 .axis,.s0 .tk h4{letter-spacing:.08em;text-transform:uppercase;font-size:9px}
+.s0 .big .n{font-family:Doto;font-weight:800;font-size:64px}
+.s0 .seg{border:1px solid var(--text);padding:0;gap:0}
+.s0 .seg > span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;border-right:1px solid var(--text)}
+.s0 .seg > span:last-child{border-right:0}
+.s0 .seg > span.on{background:var(--text);color:var(--bg)}
+.s0 .btnp{background:var(--acc);color:var(--on-acc);font-family:Archivo;font-weight:800;justify-content:space-between;text-transform:uppercase}
+.s0 .btng{border:1px solid var(--text);text-transform:uppercase;font-size:12px}
+.s0 .bt > span{text-transform:uppercase;font-size:11px}
+.s0 .cp > span{border:1px solid var(--line);font-size:10px}
+.s0 .al > span{border-left:3px solid currentColor;background:var(--bg);font-size:11px}
+
+
+/* ───────────── EVO2 · Frosted type × Instrument elements, cool only ───────────── */
+.s5.dark{--bg:radial-gradient(120% 90% at 12% 0%,#23313D 0%,#141920 46%,#0D1014 100%);--surf:#161B21;--line:#252C34;--text:#E9EEF3;--sub:#A9B3BF;--muted:#727D8A;--acc:#FF5020;--acc-fill:#FF5020;--on-acc:#0D1014;--track:#232A32;--ok:#55C48C;--warn:#F0B23E;--err:#FF5A52;--info:#7EA9DA;--wf:linear-gradient(90deg,transparent 0 7%,rgba(255,80,32,.62) 7% 66%,transparent 66%);--shadow:0 18px 40px rgba(0,0,0,.45)}
+.s5.light{--bg:radial-gradient(120% 90% at 12% 0%,#D8E3EE 0%,#EDF1F5 46%,#E5EAF0 100%);--surf:#F9FBFC;--line:#DDE3EA;--text:#141A20;--sub:#4C5764;--muted:#86909C;--acc:#F04416;--acc-fill:#F04416;--on-acc:#fff;--track:#E0E6EC;--ok:#2A8657;--warn:#B07A0C;--err:#C52D28;--info:#356AA4;--wf:linear-gradient(90deg,transparent 0 7%,rgba(240,68,22,.5) 7% 66%,transparent 66%);--shadow:0 14px 34px rgba(25,40,60,.10)}
+.s5{font-family:Manrope}
+.s5 .card,.s5 .tk{background:var(--surf);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.s5 .logo{font-weight:600;font-size:20px;letter-spacing:-.02em}
+.s5 .tab{font-size:13px;border-radius:999px}
+.s5 .tab.on{color:var(--text);font-weight:600;background:var(--track)}
+.s5 .chip{font-size:12px;border:1px solid var(--line);border-radius:999px}
+.s5 .chip.tx{color:var(--acc);border-color:var(--acc)}
+.s5 .chip.tx::before{content:"● "}
+.s5 .ch{font-size:12px}
+.s5 .ch b{font-weight:600;font-size:14px}
+.s5 .ch b em{font-weight:400;color:var(--muted)}
+.s5 .state{font-weight:300;font-size:40px;letter-spacing:-.03em}
+.s5 .kpi .v{font-weight:400;font-size:24px}
+.s5 .big .n{font-weight:200;font-size:68px;letter-spacing:-.05em}
+.s5 .ok,.s5 .wn{width:8px;height:8px;font-size:0;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 0%,transparent)}
+.s5 .ok{box-shadow:0 0 8px var(--ok-fill,var(--ok))}
+.s5 .wn{box-shadow:0 0 8px var(--warn-fill,var(--warn))}
+.s5 .seg{border:1px solid var(--line);border-radius:999px}
+.s5 .seg > span{font-size:12px;border-radius:999px}
+.s5 .seg > span.on{color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.s5 .btnp{border:1.5px solid var(--acc);color:var(--acc);border-radius:999px;font-weight:600;justify-content:space-between;padding:9px 9px 9px 18px}
+.s5 .btnp i.disc{width:28px;height:28px;border-radius:50%;background:var(--acc-fill);color:var(--on-acc);display:grid;place-items:center;font-style:normal}
+.s5 .btng{border:1px solid var(--line);border-radius:999px;color:var(--sub)}
+.s5 .bar{height:6px;background:repeating-linear-gradient(90deg,var(--track) 0 4px,transparent 4px 7px)}
+.s5 .bar b{background:repeating-linear-gradient(90deg,var(--acc-mark,var(--acc-fill)) 0 4px,transparent 4px 7px)}
+.s5 .ribbon > span{background:repeating-linear-gradient(0deg,var(--track) 0 3px,transparent 3px 5px)}
+.s5 .ribbon > span.tx{background:repeating-linear-gradient(0deg,var(--acc-mark,var(--acc-fill)) 0 3px,transparent 3px 5px)}
+.s5 .wf{border-radius:14px;background:var(--wf);-webkit-mask:radial-gradient(circle,#000 1.1px,transparent 1.3px) 0 0/5px 5px;mask:radial-gradient(circle,#000 1.1px,transparent 1.3px) 0 0/5px 5px}
+.s5 .spec polyline{stroke-dasharray:1.5 3;stroke-width:2}
+.s5 .cp > span{border-radius:99px;border:1px solid var(--line)}
+.s5 .al > span{border-radius:14px;border:1px solid var(--line)}
+.s5 .bt > span{border-radius:999px}
+.s5 .sw i{border-radius:12px}
+
+
+/* evo2 numbers: monospace with a slashed zero (owner ~10:30) */
+.s5 .n,.s5 .num{font-family:'JetBrains Mono',monospace;font-variant-numeric:slashed-zero tabular-nums;font-feature-settings:"zero" 1,"tnum" 1;letter-spacing:-.03em}
+.s5 .kpi .v .num{font-weight:300}
+.s5 .big .n{font-family:'JetBrains Mono',monospace;font-weight:200;letter-spacing:-.06em}
+.s5 .big .n .num{font-weight:200}
+.s5 .state .num,.s5 .ty .num{font-weight:300}
+
+/* ───────────── COOL NEUTRALS (any style) ───────────── */
+.board.cool.light{--bg:#EEF1F4;--surf:#FFFFFF;--line:#D9DEE5;--text:#161A1F;--sub:#4E5763;--muted:#8892A0;--track:#E4E8EE}
+.board.cool.dark{--bg:#111418;--surf:#1A1E24;--line:#2B313A;--text:#E8ECF1;--sub:#AAB3BF;--muted:#7C8693;--track:#262C34}
+.board.s1.cool.light{--wf:linear-gradient(90deg,#FFF 0 7%,#F9D6C7 7% 66%,#FFF 66%);--shadow:0 1px 2px rgba(20,30,45,.05),0 8px 24px rgba(20,30,45,.08)}
+.board.s1.cool.dark{--wf:linear-gradient(90deg,#1A1E24 0 7%,#5A2E20 7% 66%,#1A1E24 66%);--shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.4)}
+.board.s2.cool.light{--bg:#E6EBF0;--surf:rgba(255,255,255,.55);--line:rgba(255,255,255,.8);--track:rgba(20,28,38,.08);--ink:#161A1F;--ink-text:#F2F5F8}
+.board.s2.cool.dark{--bg:#0F1216;--surf:rgba(30,36,44,.55);--line:rgba(255,255,255,.10);--track:rgba(255,255,255,.08);--ink:#E8ECF1;--ink-text:#0F1216}
+.board.s3.cool.dark{--bg:radial-gradient(120% 90% at 10% 0%,#22303B 0%,#14181D 45%,#0E1114 100%);--surf:#171B20;--line:#262C33;--track:#242A31}
+.board.s3.cool.light{--bg:radial-gradient(120% 90% at 10% 0%,#DCE6EF 0%,#EEF1F4 45%,#E6EAEF 100%);--surf:#F8FAFC;--line:#DCE2E9;--track:#E2E7ED}
+.board.s4.cool.light{--bg:#E3EAEE;--surf:#F5F8FA;--line:#C9D5DC;--text:#16212A;--sub:#465864;--muted:#84939E;--track:#D9E2E8}
+.board.s4.cool.dark{--bg:#0F151A;--surf:#18222A;--line:#283640;--text:#E4EDF2;--sub:#A7B6C0;--muted:#77878F;--track:#233039}
+.board.s0.cool.light{--track:#E1E6EC}
+.board.s0.cool.dark{--track:#232930}
+
+/* ───────────── the band scope (a generated sample) ───────────── */
+.scope-spec{height:70px;margin:2px 0 6px;position:relative}
+.spec2{width:100%;height:100%;overflow:visible}
+.spec2 .area{fill:color-mix(in srgb,var(--acc) 14%,transparent)}
+.spec2 .live{fill:none;stroke:var(--text);stroke-width:1.4;vector-effect:non-scaling-stroke}
+.spec2 .peak{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3;vector-effect:non-scaling-stroke}
+.spec2 .edge{stroke:var(--acc);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.spec2 .bw{stroke:var(--acc);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.spec2 text{font:500 9px 'JetBrains Mono',monospace;fill:var(--muted);font-variant-numeric:slashed-zero;font-feature-settings:"zero" 1}
+.spec2 text.acc{fill:var(--acc)}
+.scope{position:relative;background:none !important;-webkit-mask:none !important;mask:none !important;border:1px solid var(--line)}
+.scope canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tx-edge{position:absolute;right:0;top:0;bottom:0;width:6px}
+.s3 .spec2 .live,.s5 .spec2 .live{stroke-dasharray:1.5 3;stroke-width:2}
+.s3 .spec2 .area,.s5 .spec2 .area{fill:none}
+
+/* ───────────── COLOUR PALETTE · UV spectrum (owner ~10:45: "these colours, move them to UV palette") ─────────────
+   The same roles as Set O in blacklight-fluorescent tones: orange, green, yellow, red, cyan. Each colour has a vivid
+   fill (--*-fill: swatches, buttons, chips, status dots) and a text shade (--*: text and outlines); in dark they are
+   the same neon, in light the text shade is the deeper end of the same hue. */
+.board.pal-uvs.dark{--acc:#D0F531;--acc-fill:#D0F531;--acc-mark:#D0F531;--on-acc:#0D1014;
+  --ok:#3DF05C;--ok-fill:#3DF05C;--warn:#FF9F1C;--warn-fill:#FF9F1C;--err:#FF2D55;--err-fill:#FF2D55;--info:#1FD1FF;--info-fill:#1FD1FF;
+  --wf:linear-gradient(90deg,transparent 0 7%,rgba(208,245,49,.62) 7% 66%,transparent 66%)}
+.board.pal-uvs.light{--acc:#4A6800;--acc-fill:#D0F531;--acc-mark:#6A9000;--on-acc:#141A05;
+  --ok:#127F27;--ok-fill:#3DF05C;--warn:#8A4E00;--warn-fill:#FF9F1C;--err:#C8103C;--err-fill:#FF2D55;--info:#036E91;--info-fill:#1FD1FF;
+  --wf:linear-gradient(90deg,transparent 0 7%,rgba(106,144,0,.55) 7% 66%,transparent 66%)}
+
+/* ───────────── icons (Phosphor, owner 2026-12-06) ───────────── */
+.ic{font-size:15px;line-height:1;vertical-align:-2px;margin-right:6px;color:var(--muted);flex:none}
+.ic.b{font-weight:700}
+.tab .ic{font-size:15px;margin-right:6px;color:inherit;opacity:.8}
+.chip .ic{font-size:13px;margin-right:5px;color:inherit;opacity:.85}
+.ch b .ic{font-size:16px;color:var(--text);margin-right:7px}
+.ch span .ic{font-size:13px;margin-right:4px}
+.row .ic{font-size:16px;margin:0 2px 0 1px;color:var(--sub)}
+.seg > span{display:flex;align-items:center;justify-content:center}
+.seg .ic{color:inherit;font-size:15px;margin-right:6px}
+.btnp .lbl{display:inline-flex;align-items:center}
+.btnp .ic,.btng .ic{color:inherit;font-size:16px}
+.btng{display:flex;justify-content:center;align-items:center}
+.kpi .l{display:flex;align-items:center}
+.kpi .l .ic{font-size:12px;margin-right:4px}
+.cp > span{display:inline-block}
+.al > span{display:block}
+.bt > span{display:block;text-align:center}
+.cp .ic,.al .ic,.bt .ic{color:inherit;font-size:14px;margin-right:5px;vertical-align:-2px}
+.al .ic{font-size:16px;vertical-align:-3px}
+
+.picker{position:sticky;top:0;z-index:10;display:flex;gap:14px;align-items:center;background:#E9E6E1;padding:12px 0 14px;margin-bottom:6px;border-bottom:1px solid #D3CEC6;max-width:1280px}
+.picker label{font:600 12px Inter;color:#5C5850}
+.picker select{font:500 14px Inter;padding:8px 12px;border:1px solid #C9C3BA;border-radius:10px;background:#FBFAF7;color:#1C1B19}
+#desc{font:400 13px/1.5 Inter;color:#5C5850;margin:6px 0 14px;max-width:1000px}
+</style>
+</head>
+<body>
+<h1>Fractor: style options</h1>
+<p class="lede">Pick a style, a mode and warm or cool neutrals. The same Contact screen and token strip in five directions: Soft Studio (the warm styleguide), Frosted (the glossy pill styleguide and the frosted cards), Retrofuturist (superellipse corners, space-age stripes), Instrument (the dot-matrix dark dashboard), and the first board for comparison. Each has a light mode and its dark flip, at the 1280 px maximum. Every option keeps Set O's colour language: an orange accent, crimson error, amber warning, green success, blue info.</p>
+<div class="picker">
+  <label for="style">Style</label>
+  <select id="style">
+    <option value="s5">evo2 · Frosted type × Instrument (cool)</option>
+    <option value="s1">1 · Soft Studio</option>
+    <option value="s2">2 · Frosted</option>
+    <option value="s4">3 · Retrofuturist</option>
+    <option value="s3">4 · Instrument</option>
+    <option value="s0">0 · Editorial grid (the first board)</option>
+  </select>
+  <label for="mode">Mode</label>
+  <select id="mode"><option value="light">Light</option><option value="dark">Dark</option></select>
+  <label for="pal">Colour</label>
+  <select id="pal"><option value="pal-uvs">UV spectrum</option><option value="pal-o">Set O</option></select>
+  <label for="tone">Neutrals</label>
+  <select id="tone"><option value="warm">Warm</option><option value="cool">Cool</option></select>
+</div>
+<div id="desc"></div>
+<div id="contrast" style="font:400 12px 'JetBrains Mono',monospace;color:#5C5850;margin:-8px 0 14px"></div>
+<div class="pair" id="slot"></div>
+
+
+<template id="screen">
+<div class="board">
+  <div class="hdr">
+    <div class="logo">fractor<span>.</span></div>
+    <div class="tabs"><span class="tab"><i class="ph ph-radio ic"></i>Station</span><span class="tab on"><i class="ph ph-broadcast ic"></i>Contact</span><span class="tab"><i class="ph ph-sliders-horizontal ic"></i>Options</span><span class="tab"><i class="ph ph-envelope-simple ic"></i>Messages</span><span class="tab"><i class="ph ph-clock-counter-clockwise ic"></i>History</span></div>
+    <div class="chips"><span class="chip"><i class="ph ph-identification-badge ic"></i>N1CALL</span><span class="chip"><i class="ph ph-wave-sine ic"></i>28.5800 MHz</span><span class="chip tx">TX</span></div>
+  </div>
+  <div class="tiles">
+    <div class="card">
+      <div class="ch"><b><em>01</em><i class="ph ph-list-checks ic"></i>Ready</b><span><i class="ph ph-arrows-clockwise ic"></i>Check</span></div>
+      <div class="row"><span class="ok">✓</span><i class="ph ph-identification-card ic"></i>Callsign<em>N1CALL</em></div>
+      <div class="row"><span class="ok">✓</span><i class="ph ph-cell-tower ic"></i>Antenna<em>dummy</em></div>
+      <div class="row"><span class="ok">✓</span><i class="ph ph-gauge ic"></i>Dial in band<em>JA</em></div>
+      <div class="row"><span class="ok">✓</span><i class="ph ph-binary ic"></i>Data mode<em>PKTUSB</em></div>
+      <div class="row"><span class="wn">!</span><i class="ph ph-hand-tap ic"></i>PTT test<em>2 h ago</em></div>
+      <div class="seg"><span class="on"><i class="ph ph-phone-outgoing ic"></i>Call</span><span><i class="ph ph-ear ic"></i>Listen</span><span><i class="ph ph-envelope-simple ic"></i>Pat</span></div>
+      <div class="btnp"><span class="lbl"><i class="ph ph-paper-plane-tilt ic b"></i>Call JA1CALL</span><i class="disc">→</i></div>
+      <div class="btng"><i class="ph ph-stop ic"></i>Stop</div>
+    </div>
+    <div class="card">
+      <div class="ch"><b><em>02</em><i class="ph ph-link-simple ic"></i>Link</b><span><i class="ph ph-hash ic"></i>session 220</span></div>
+      <div class="state">Sending</div>
+      <div class="note">connected to JA1CALL · rung 13, coherent</div>
+      <div class="kpis">
+        <div class="kpi"><div class="v">1,377<small>bps</small></div><div class="l"><i class="ph ph-gauge ic"></i>rate</div></div>
+        <div class="kpi"><div class="v">+12.8<small>dB</small></div><div class="l"><i class="ph ph-ear ic"></i>you hear them</div></div>
+        <div class="kpi"><div class="v">+9.5<small>dB</small></div><div class="l"><i class="ph ph-speaker-high ic"></i>they hear you</div></div>
+      </div>
+      <div class="big"><span class="n">70%</span><span class="t">acknowledged · 890 / 1,268 B on air</span></div>
+      <div class="bar"><b></b></div>
+      <div class="ribbon">
+        <span class="tx" style="height:40%"></span><span style="height:25%"></span><span class="tx" style="height:70%"></span><span style="height:30%"></span><span class="tx" style="height:95%"></span><span style="height:28%"></span><span class="tx" style="height:95%"></span><span style="height:30%"></span><span class="tx" style="height:60%"></span><span style="height:26%"></span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><b><em>03</em><i class="ph ph-waveform ic"></i>Band</b><span><i class="ph ph-usb ic"></i>USB Audio CODEC</span></div>
+      <div class="scope-spec"><svg class="spec2" viewBox="0 0 400 70" preserveAspectRatio="none"></svg></div>
+      <div class="wf scope"><canvas></canvas><div class="tx-edge"></div></div>
+      <div class="axis"><span>0k</span><span>1k</span><span>2k</span><span>3k</span><span>4k</span></div>
+      <div class="kpis" style="margin-top:10px">
+        <div class="kpi"><div class="v" style="font-size:17px">−38<small>dBFS</small></div><div class="l"><i class="ph ph-arrow-line-up ic"></i>peak</div></div>
+        <div class="kpi"><div class="v" style="font-size:17px">2,930<small>Hz</small></div><div class="l"><i class="ph ph-arrows-out-line-horizontal ic"></i>bw99</div></div>
+        <div class="kpi"><div class="v" style="font-size:17px">+13<small>dB</small></div><div class="l"><i class="ph ph-chart-line-up ic"></i>snr</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="tokens">
+    <div class="tk"><h4>Colour</h4><div class="sw">
+      <div><i style="background:var(--acc-fill)"></i><span>accent</span></div>
+      <div><i style="background:var(--surf);border:1px solid var(--line)"></i><span>surface</span></div>
+      <div><i style="background:var(--text)"></i><span>ink</span></div>
+      <div><i style="background:var(--ok-fill,var(--ok))"></i><span>success</span></div>
+      <div><i style="background:var(--warn-fill,var(--warn))"></i><span>warning</span></div>
+      <div><i style="background:var(--err-fill,var(--err))"></i><span>error</span></div></div></div>
+    <div class="tk ty"><h4>Type</h4>
+      <div style="font-size:26px;font-weight:600;letter-spacing:-.03em" class="d1">Sending</div>
+      <div style="font-size:15px;font-weight:600">Card title</div>
+      <div style="font-size:13px">Body text, 13 px</div>
+      <div style="font-size:11px;color:var(--muted)">Label, 11 px</div></div>
+    <div class="tk"><h4>Buttons</h4><div class="bt">
+      <span style="background:var(--acc-fill);color:var(--on-acc)"><i class="ph ph-paper-plane-tilt ic b"></i>Primary</span>
+      <span style="border:1px solid var(--line);background:var(--surf)"><i class="ph ph-stop ic"></i>Secondary</span>
+      <span style="background:var(--track);color:var(--muted)"><i class="ph ph-prohibit ic"></i>Disabled</span></div></div>
+    <div class="tk"><h4>Chips</h4><div class="cp">
+      <span style="background:var(--acc-fill);color:var(--on-acc);border-color:transparent"><i class="ph ph-arrow-up ic b"></i>TX</span><span><i class="ph ph-arrow-down ic"></i>RX</span><span><i class="ph ph-globe-hemisphere-east ic"></i>JA</span><span><i class="ph ph-ladder-simple ic"></i>rung 13</span><span style="color:var(--ok)"><i class="ph ph-check-circle ic"></i>RX</span></div></div>
+    <div class="tk"><h4>Alerts</h4><div class="al">
+      <span style="color:var(--err)"><i class="ph ph-warning-octagon ic"></i>PTT watchdog tripped</span>
+      <span style="color:var(--warn)"><i class="ph ph-warning ic"></i>Channel busy</span>
+      <span style="color:var(--ok)"><i class="ph ph-check-circle ic"></i>Delivered 1,268 B</span></div></div>
+  </div>
+</div>
+</template>
+
+<script>
+const D={
+ s5:"evo2: Frosted's typography (Manrope, sentence case, a light display weight) with every number in JetBrains Mono and a slashed zero on Instrument's visual language: dotted progress and key-down bars, a dot-matrix waterfall, a dashed spectrum, glowing status dots, the accent as outlines and a dot on TX, rounded cards on cool graphite or ice paper. Cool neutrals only.",
+ s1:"Warm off-white, white cards with soft shadows and 16 px corners, Inter throughout, a soft orange primary with a glow, pill chips and a sliding segmented control. Quiet and product-grade; the band and the numbers carry the instrument feel.",
+ s2:"A warm beige ground with a blurred orange glow, frosted translucent cards with 26 px corners, everything a pill, Manrope with light, large numerals, and a black pill action with an orange disc.",
+ s4:"Superellipse (squircle) corners on every surface, a 70s space-age palette (cream, burnt orange, amber, rust; deep brown in dark), triple racing stripes across each card, a wide Eurostile-like display face (Michroma) for titles and states, IBM Plex Mono for data.",
+ s3:"Rounded dark cards on warm graphite, dot-matrix numerals (Doto), small-caps mono labels with section numbers, the accent as dots, outlines and dotted bars, a dotted waterfall. The light flip keeps the instrument language on warm paper.",
+ s0:"The first board, for comparison: square corners, 1 px rules, Archivo display with JetBrains Mono labels, the accent as solid blocks."};
+const COOL_ONLY={s5:true};
+const DEFAULT_MODE={s5:"dark",s1:"light",s2:"light",s4:"light",s3:"dark",s0:"light"};
+const slot=document.getElementById("slot"),tpl=document.getElementById("screen");
+const st=document.getElementById("style"),md=document.getElementById("mode"),tn=document.getElementById("tone"),pl=document.getElementById("pal");
+// Every standalone number (not a digit inside a callsign) in a mono span: evo2 sets numbers in JetBrains Mono with a
+// slashed zero. A number may carry a sign, separators, a percent or a k (0k-4k axis).
+const NUM=/(?<![A-Za-z\d])([+\u2212-]?\d(?:[\d.,:]*\d)?(?:%|k(?![A-Za-z]))?)(?![A-Za-z\d])/g;
+function wrapNumbers(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode.closest("svg")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});const nodes=[];
+  while(w.nextNode()){const t=w.currentNode;if(NUM.test(t.nodeValue))nodes.push(t);NUM.lastIndex=0}
+  for(const t of nodes){
+    const f=document.createDocumentFragment();let last=0;const v=t.nodeValue;
+    v.replace(NUM,(m,g,off)=>{f.appendChild(document.createTextNode(v.slice(last,off)));
+      const sp=document.createElement("span");sp.className="num";sp.textContent=m;f.appendChild(sp);last=off+m.length;return m});
+    f.appendChild(document.createTextNode(v.slice(last)));t.parentNode.replaceChild(f,t);
+  }
+}
+
+// ── The band scope sample: a small signal model, drawn per style. 128 bins over 0-4 kHz, 72 rows, newest at the top.
+function scopeModel(){
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  const B=128,R=72,bin=f=>Math.round(f/4000*(B-1));
+  const pass=f=>{if(f<300||f>2700)return 0;const e=Math.min(f-300,2700-f);return e>140?1:0.5-0.5*Math.cos(Math.PI*e/140)};
+  // the turn structure, newest first: RX bursts from the peer, our TX (the capture muted), gaps of noise, an ID tone.
+  const plan=[["gap",3],["rx",9],["gap",2],["tx",6],["gap",2],["rx",11],["gap",2],["tx",5],["gap",3],["rx",8],["gap",2],["tx",6],["id",3],["gap",12]];
+  const rows=[],kinds=[];
+  for(const [k,n] of plan)for(let i=0;i<n;i++)kinds.push(k);
+  while(kinds.length<R)kinds.push("gap");
+  for(let r=0;r<R;r++){
+    const k=kinds[r],row=new Float32Array(B);
+    for(let b=0;b<B;b++){
+      const f=b/(B-1)*4000;
+      let v=0.08+0.06*rnd();                                   // the noise floor
+      if(k==="tx")v=0.015*rnd();                              // our own key-down: the capture is muted
+      if(k==="rx")v+=0.78*pass(f)*(0.88+0.12*rnd());          // the peer's burst fills the passband
+      if(k!=="tx"&&Math.abs(f-3310)<20)v+=0.18;               // a weak interfering carrier
+      if(k==="id"&&Math.abs(f-800)<22)v+=0.85;                // the CW ID at 800 Hz
+      row[b]=Math.min(1,v);
+    }
+    rows.push(row);
+  }
+  return {B,R,rows,kinds};
+}
+function drawScope(board){
+  const cv=board.querySelector(".scope canvas");if(!cv)return;
+  const box=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  cv.width=Math.max(1,Math.round(box.width*dpr));cv.height=Math.max(1,Math.round(box.height*dpr));
+  const g=cv.getContext("2d");g.scale(dpr,dpr);
+  const cs=getComputedStyle(board),pick=v=>{const x=cs.getPropertyValue(v).trim();return x.startsWith("#")?x:null},acc=pick("--acc-mark")||pick("--acc-fill")||pick("--acc")||"#ff5020",muted=cs.getPropertyValue("--muted").trim();
+  const dots=board.classList.contains("s5")||board.classList.contains("s3");
+  const m=scopeModel(),W=box.width,H=box.height;
+  g.clearRect(0,0,W,H);
+  if(dots){
+    const step=5,cols=Math.floor(W/step),rws=Math.floor(H/step);
+    for(let y=0;y<rws;y++)for(let x=0;x<cols;x++){
+      const r=m.rows[Math.min(m.R-1,Math.floor(y/rws*m.R))],v=r[Math.min(m.B-1,Math.floor(x/cols*m.B))];
+      const rad=0.45+1.55*v;g.globalAlpha=0.18+0.82*v;g.fillStyle=v>0.25?acc:muted;
+      g.beginPath();g.arc(x*step+step/2,y*step+step/2,rad,0,Math.PI*2);g.fill();
+    }
+  }else{
+    const rh=H/m.R,bw=W/m.B;
+    for(let y=0;y<m.R;y++)for(let x=0;x<m.B;x++){
+      const v=m.rows[y][x];g.globalAlpha=Math.min(1,0.06+v*1.05);g.fillStyle=v>0.25?acc:muted;g.fillRect(x*bw,y*rh,bw+0.6,rh+0.6);
+    }
+  }
+  g.globalAlpha=1;
+  // the time edge: our TX periods marked in the accent
+  const edge=board.querySelector(".tx-edge");edge.innerHTML="";
+  let y0=0;for(let r=0;r<=m.R;r++){if(r===m.R||m.kinds[r]!==m.kinds[y0]){if(m.kinds[y0]==="tx"){const d=document.createElement("i");
+    d.style.cssText=`position:absolute;right:0;width:4px;top:${y0/m.R*100}%;height:${(r-y0)/m.R*100}%;background:${acc};border-radius:2px`;edge.appendChild(d)}y0=r}}
+  // the spectrum: the latest RX burst, a peak hold over the whole waterfall
+  const svg=board.querySelector(".spec2");const W2=400,H2=70,top=10,bot=60;
+  const rx=m.rows.filter((_,i)=>m.kinds[i]==="rx").slice(0,6),peak=new Float32Array(m.B),live=new Float32Array(m.B);
+  for(let b=0;b<m.B;b++){let s=0;for(const r of rx)s+=r[b];live[b]=s/rx.length;for(const r of m.rows)peak[b]=Math.max(peak[b],r[b])}
+  const X=b=>b/(m.B-1)*W2,Y=v=>bot-(bot-top)*v;
+  const pts=a=>Array.from(a).map((v,b)=>`${X(b).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+  const fx=f=>f/4000*W2;
+  svg.innerHTML=`<polygon class="area" points="0,${bot} ${pts(live)} ${W2},${bot}"/>
+    <polyline class="peak" points="${pts(peak)}"/><polyline class="live" points="${pts(live)}"/>
+    <line class="edge" x1="${fx(300)}" y1="${top-6}" x2="${fx(300)}" y2="${bot}"/><line class="edge" x1="${fx(2700)}" y1="${top-6}" x2="${fx(2700)}" y2="${bot}"/>
+    <line class="bw" x1="${fx(300)}" y1="${top-5}" x2="${fx(2700)}" y2="${top-5}"/>
+    <text class="acc" x="${fx(1500)}" y="${top-8}" text-anchor="middle">BW99 2.93 kHz</text>
+    <text x="${fx(3310)}" y="${Y(peak[Math.round(3310/4000*(m.B-1))])-4}" text-anchor="middle">QRM</text>
+    <text x="${fx(800)}" y="${bot+9}" text-anchor="middle">ID 800</text>`;
+}
+function render(){
+  if(COOL_ONLY[st.value]){tn.value="cool";tn.disabled=true}else{tn.disabled=false}
+  slot.innerHTML="";const n=tpl.content.cloneNode(true);
+  const b=n.querySelector(".board");b.classList.add(st.value,md.value,tn.value,pl.value);
+  if(st.value==="s5")wrapNumbers(b);
+  slot.appendChild(n);
+  requestAnimationFrame(()=>drawScope(slot.querySelector(".board")));
+  document.getElementById("desc").textContent=D[st.value];
+  requestAnimationFrame(()=>{const b=slot.querySelector(".board"),c=getComputedStyle(b),sf=c.getPropertyValue("--surf").trim();
+    const hx=v=>{v=v.trim();if(!v.startsWith("#"))return null;v=v.slice(1);return [0,2,4].map(i=>parseInt(v.substr(i,2),16)/255)};
+    const L=r=>r.map(x=>x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4)).reduce((a,x,i)=>a+x*[0.2126,0.7152,0.0722][i],0);
+    const cr=(a,b)=>{const x=hx(a),y=hx(b);if(!x||!y)return "–";const p=L(x),q=L(y);return ((Math.max(p,q)+0.05)/(Math.min(p,q)+0.05)).toFixed(1)};
+    document.getElementById("contrast").textContent="Contrast on the card surface: accent "+cr(c.getPropertyValue("--acc"),sf)+" · success "+cr(c.getPropertyValue("--ok"),sf)+" · warning "+cr(c.getPropertyValue("--warn"),sf)+" · error "+cr(c.getPropertyValue("--err"),sf)+" · info "+cr(c.getPropertyValue("--info"),sf)+" · accent marks "+cr(c.getPropertyValue("--acc-mark")||c.getPropertyValue("--acc-fill"),sf)+" (graphics: 3:1 is the bar)"+" · text on the accent fill "+cr(c.getPropertyValue("--acc-fill"),c.getPropertyValue("--on-acc"))+" (4.5:1 is the bar for text; fills are surfaces, not text)"});
+  try{localStorage.setItem("fractor-style",st.value+"|"+md.value+"|"+tn.value+"|"+pl.value)}catch(e){}
+}
+st.addEventListener("change",()=>{md.value=DEFAULT_MODE[st.value];render()});
+md.addEventListener("change",render);
+tn.addEventListener("change",render);
+pl.addEventListener("change",render);
+try{const v=(localStorage.getItem("fractor-style")||"").split("|");if(D[v[0]]){st.value=v[0];md.value=v[1]||DEFAULT_MODE[v[0]];tn.value=v[2]||"warm";pl.value=(v[3]==="pal-o"?"pal-o":"pal-uvs")}}catch(e){}
+if(!(()=>{try{return localStorage.getItem("fractor-style")}catch(e){return null}})()){st.value="s5";md.value="dark"}
+render();
+window.addEventListener("resize",()=>drawScope(slot.querySelector(".board")));
+</script>
+</body>
+</html>

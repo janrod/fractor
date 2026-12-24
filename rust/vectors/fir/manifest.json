@@ -1,0 +1,17 @@
+{
+ "layout": "a (complex128 n), taps (float64 m), out (complex128 n+m-1)",
+ "cases": {
+  "case0": {
+   "n": 8192,
+   "m": 481
+  },
+  "case1": {
+   "n": 8192,
+   "m": 481
+  },
+  "case2": {
+   "n": 8192,
+   "m": 481
+  }
+ }
+}

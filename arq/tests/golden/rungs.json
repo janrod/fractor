@@ -1,0 +1,156 @@
+{
+ "seed_base": 20261020,
+ "quantization": "int16 relative to the burst peak",
+ "rungs": {
+  "0": {
+   "name": "turbo-good-16qam-r34-5554bps",
+   "k": 1458,
+   "fs": 48000.0,
+   "robust": false,
+   "samples": 40944,
+   "peak": 0.35224713035987365,
+   "rms": 0.10462694369982489,
+   "bits_sha256": "4bd1a8fc05e3d00a5af16bea024c77fc92b0577b474bc3413d6963a208b49cbd"
+  },
+  "2": {
+   "name": "turbo-8psk-2184bps",
+   "k": 972,
+   "fs": 48000.0,
+   "robust": false,
+   "samples": 51456,
+   "peak": 0.3130344719290433,
+   "rms": 0.1134228392399434,
+   "bits_sha256": "d4f56b31d7895b82e0f62fa0c7e1af2ab0f19d2f25830444870b2778d070f495"
+  },
+  "3": {
+   "name": "turbo-bpsk-803bps",
+   "k": 972,
+   "fs": 48000.0,
+   "robust": false,
+   "samples": 95520,
+   "peak": 0.31633850094171073,
+   "rms": 0.12861532426368902,
+   "bits_sha256": "8e1dd2bbfcdaf253f4f2e8123e5ca14617173165d62a614888a630894d68c654"
+  },
+  "4": {
+   "name": "robust-crawl-establish",
+   "k": 448,
+   "fs": 4000.0,
+   "robust": true,
+   "samples": 118704,
+   "peak": 0.45,
+   "rms": 0.3164183145386355,
+   "bits_sha256": "1f862570603f411e31d0778ac1ad1d1257e2e06ebd3606fa496275d6311fd017"
+  },
+  "5": {
+   "name": "robust-crawl-deep",
+   "k": 96,
+   "fs": 4000.0,
+   "robust": true,
+   "samples": 70896,
+   "peak": 0.45,
+   "rms": 0.3160367569274173,
+   "bits_sha256": "48a8086dffc4b5ebf640dffab77cf13d9c4d98c4074dd20d092ce1c788929eb2"
+  },
+  "6": {
+   "name": "robust-crawl-hold",
+   "k": 96,
+   "fs": 4000.0,
+   "robust": true,
+   "samples": 183024,
+   "peak": 0.45,
+   "rms": 0.3175720442024712,
+   "bits_sha256": "ccca6c56388cc910db5a12f37e54ce62b1837d01ef46675ff315613a1999425a"
+  },
+  "7": {
+   "name": "robust-mid-57bps",
+   "k": 972,
+   "fs": 4000.0,
+   "robust": true,
+   "samples": 102252,
+   "peak": 0.45,
+   "rms": 0.316701094892604,
+   "bits_sha256": "d622a736142665b6b69a0ba57888804005602900752d78f4b92feebaca51b5a4"
+  },
+  "8": {
+   "name": "robust-mid-198bps",
+   "k": 972,
+   "fs": 4000.0,
+   "robust": true,
+   "samples": 53056,
+   "peak": 0.45,
+   "rms": 0.31530669667015165,
+   "bits_sha256": "6561115c1d88079735de5cfcb41d8cb736f4662b09831e1aa1bccf53f939f90d"
+  },
+  "9": {
+   "name": "robust-mid-99bps",
+   "k": 972,
+   "fs": 4000.0,
+   "robust": true,
+   "samples": 72656,
+   "peak": 0.45,
+   "rms": 0.31608928621891524,
+   "bits_sha256": "13b0828678ff8d92642d3a5dc5b9cbd487bb7623eac1a8d5a9f95df550c5d035"
+  },
+  "10": {
+   "name": "turbo-bpsk-nr14-344bps",
+   "k": 972,
+   "fs": 48000.0,
+   "robust": false,
+   "samples": 161376,
+   "peak": 0.31598371356700494,
+   "rms": 0.13524633256283408,
+   "bits_sha256": "4834ef799f2dd7c74083d59843a4729bce0f2a3eea93dfb60e03f5238b219ffc"
+  },
+  "11": {
+   "name": "turbo-good-qpsk-lift4x-1747bps",
+   "k": 3888,
+   "fs": 48000.0,
+   "robust": false,
+   "samples": 132672,
+   "peak": 0.31345338013750507,
+   "rms": 0.13319851687951562,
+   "bits_sha256": "f06e04aa0f892d2442551ed6bd2d49ff34d19123198cd5d4c90e7bf99512195c"
+  },
+  "12": {
+   "name": "turbo-16qam-lift4x-2678bps",
+   "k": 3888,
+   "fs": 48000.0,
+   "robust": false,
+   "samples": 95520,
+   "peak": 0.3803406209153452,
+   "rms": 0.12852097035333762,
+   "bits_sha256": "328a939bc5441ad46426f06511f1050ed0e01796ecdecbbdda0e676de101d859"
+  },
+  "13": {
+   "name": "turbo-qpsk-lift4x-1377bps",
+   "k": 3888,
+   "fs": 48000.0,
+   "robust": false,
+   "samples": 161376,
+   "peak": 0.31618548528768065,
+   "rms": 0.13525056427686452,
+   "bits_sha256": "0a538a564ea7ef740aa25952941703f66cd457c89901f2843dfcd92a8b0097b7"
+  },
+  "14": {
+   "name": "robust-deep-28bps",
+   "k": 972,
+   "fs": 4000.0,
+   "robust": true,
+   "samples": 171048,
+   "peak": 0.45,
+   "rms": 0.31730402418987796,
+   "bits_sha256": "9ee6bb76c4fbeed5ad1fb28f47394b4cd648a7bf40f62b6525988774ce0987be"
+  },
+  "15": {
+   "name": "turbo-good-64qam-r23-lift4x-6750bps",
+   "k": 5184,
+   "fs": 48000.0,
+   "robust": false,
+   "samples": 62688,
+   "peak": 0.397211743520548,
+   "rms": 0.11987636274504106,
+   "bits_sha256": "7b1a7e4387b1ebfb69df2b263c0ce711b95a8f77b10112c421b05b7374681168"
+  }
+ }
+}

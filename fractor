@@ -1,0 +1,21 @@
+#!/bin/sh
+# fractor — run the Fractor command with this checkout's own virtualenv.
+#   ./fractor ui | doctor | station ... | tnc ... | update | version
+# Works when symlinked elsewhere (e.g. ~/.local/bin/fractor): the symlink is resolved back to
+# the checkout, so the right .venv and code are always used.
+set -e
+self="$0"
+while [ -L "$self" ]; do
+    target=$(readlink "$self")
+    case "$target" in
+        /*) self="$target" ;;
+        *)  self="$(dirname "$self")/$target" ;;
+    esac
+done
+HERE=$(cd "$(dirname "$self")" && pwd -P)
+PY="$HERE/.venv/bin/python"
+if [ ! -x "$PY" ]; then
+    echo "fractor: no virtualenv at $HERE/.venv — run ./install.sh first" >&2
+    exit 1
+fi
+exec "$PY" "$HERE/scripts/fractor.py" "$@"

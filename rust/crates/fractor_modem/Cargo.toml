@@ -1,0 +1,17 @@
+[package]
+name = "fractor_modem"
+version = "0.0.1"
+edition = "2021"
+description = "Fractor port, Stage 2: the T/2 MMSE soft-IC equalizer, against modem/turbo_eq_fs.py (tolerance tier)"
+license-file = "../../../LICENSE"
+publish = false
+
+[dependencies]
+num-complex = "0.4"
+rustfft = "6"
+
+[dev-dependencies]
+serde_json = "1"
+
+[profile.release]
+debug = false

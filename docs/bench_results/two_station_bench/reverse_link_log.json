@@ -1,0 +1,47 @@
+[
+ {
+  "rung": 18,
+  "trial": 0,
+  "tx500_rx": true,
+  "airspy": true,
+  "snr4k": -17.0,
+  "ptt_safe": true,
+  "iq": "rev_r18_0.iq"
+ },
+ {
+  "rung": 18,
+  "trial": 1,
+  "tx500_rx": true,
+  "airspy": true,
+  "snr4k": -Infinity,
+  "ptt_safe": true,
+  "iq": "rev_r18_1.iq"
+ },
+ {
+  "rung": 18,
+  "trial": 2,
+  "tx500_rx": true,
+  "airspy": true,
+  "snr4k": -22.2,
+  "ptt_safe": true,
+  "iq": "rev_r18_2.iq"
+ },
+ {
+  "rung": 17,
+  "trial": 0,
+  "tx500_rx": false,
+  "airspy": true,
+  "snr4k": -14.7,
+  "ptt_safe": true,
+  "iq": "rev_r17_0.iq"
+ },
+ {
+  "rung": 17,
+  "trial": 1,
+  "tx500_rx": false,
+  "airspy": true,
+  "snr4k": -17.9,
+  "ptt_safe": true,
+  "iq": "rev_r17_1.iq"
+ }
+]

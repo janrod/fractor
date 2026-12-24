@@ -1,0 +1,87 @@
+{
+ "layout": "per rung: grid (complex128 m x n_cfo x sps), tones (complex128 m x sps), pattern (i32 L); per case: rx (complex64 n, widened)",
+ "rungs": {
+  "4": {
+   "m": 2,
+   "n_cfo": 49,
+   "sps": 168,
+   "hop": 42,
+   "L": 48,
+   "cfo_step": 2.5,
+   "cfo_range": 60.0,
+   "fs": 4000.0,
+   "min_energy_spread": 0.25,
+   "fine": true,
+   "fine_segments": 3,
+   "fine_segment_symbols": 16,
+   "fine_nfft": 16000
+  },
+  "7": {
+   "m": 2,
+   "n_cfo": 49,
+   "sps": 168,
+   "hop": 42,
+   "L": 192,
+   "cfo_step": 2.5,
+   "cfo_range": 60.0,
+   "fs": 4000.0,
+   "min_energy_spread": 0.25,
+   "fine": true,
+   "fine_segments": 11,
+   "fine_segment_symbols": 17,
+   "fine_nfft": 16000
+  },
+  "6": {
+   "m": 2,
+   "n_cfo": 49,
+   "sps": 168,
+   "hop": 42,
+   "L": 384,
+   "cfo_step": 2.5,
+   "cfo_range": 60.0,
+   "fs": 4000.0,
+   "min_energy_spread": 0.25,
+   "fine": true,
+   "fine_segments": 22,
+   "fine_segment_symbols": 17,
+   "fine_nfft": 16000
+  }
+ },
+ "cases": {
+  "r4_6dB_0": {
+   "rung": 4,
+   "n": 12736,
+   "timing": 3998,
+   "cfo_hz": 0.0050979522019296885,
+   "metric": 0.9717996536358999
+  },
+  "r4_11dB_0": {
+   "rung": 4,
+   "n": 12736,
+   "timing": 4003,
+   "cfo_hz": -0.03460983493597193,
+   "metric": 0.9270069190947927
+  },
+  "r7_6dB_0": {
+   "rung": 7,
+   "n": 36928,
+   "timing": 4003,
+   "cfo_hz": -0.004216047879330258,
+   "metric": 0.9666455749372524
+  },
+  "r7_11dB_0": {
+   "rung": 7,
+   "n": 36928,
+   "timing": 3998,
+   "cfo_hz": 0.00953910961921857,
+   "metric": 0.9228729913832884
+  },
+  "r6_14dB_0": {
+   "rung": 6,
+   "n": 69184,
+   "timing": 3998,
+   "cfo_hz": 0.034093567062655206,
+   "metric": 0.8687817518718136
+  }
+ }
+}

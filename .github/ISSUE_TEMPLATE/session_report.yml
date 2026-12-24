@@ -1,0 +1,78 @@
+name: Session report
+description: One on-air session, whether it worked or not, with its zip attached.
+title: "Session report: "
+labels: ["session report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for flying Fractor. Send one report per session, including sessions that delivered: those are the
+        on-air reference the alpha exists to collect.
+
+        Make the zip first, either with **History → Session report** in the console (select the contact), or with
+        `python scripts/bug_report.py --log <session log>` (add `--worked` if it delivered). Look inside it before you
+        attach it: it holds versions, your `FRACTOR_*` settings and the session log, and nothing else.
+  - type: dropdown
+    id: verdict
+    attributes:
+      label: How did it go?
+      options:
+        - delivered
+        - delivered, but slow
+        - never connected
+        - connected, did not deliver
+        - the station or the console crashed
+    validations:
+      required: true
+  - type: input
+    id: calls
+    attributes:
+      label: Both callsigns
+      placeholder: "N0CALL (me, sending) → N1CALL"
+    validations:
+      required: true
+  - type: input
+    id: dial
+    attributes:
+      label: Band and dial frequency
+      placeholder: "20 m, 14.105 MHz USB"
+    validations:
+      required: true
+  - type: input
+    id: utc
+    attributes:
+      label: UTC start
+      placeholder: "2026-12-20 08:15"
+    validations:
+      required: true
+  - type: input
+    id: power
+    attributes:
+      label: Power at the antenna (both ends, if you know the other)
+      placeholder: "50 W / 100 W"
+  - type: input
+    id: antenna
+    attributes:
+      label: Antennas (both ends, if you know the other)
+      placeholder: "dipole at 10 m / vertical"
+  - type: input
+    id: path
+    attributes:
+      label: Distance and path
+      placeholder: "about 900 km, single hop; or 40 km NVIS; or ground wave"
+  - type: textarea
+    id: band
+    attributes:
+      label: What else was on or near the frequency
+      placeholder: "a carrier 300 Hz up; FT8 nearby; quiet"
+  - type: textarea
+    id: zip
+    attributes:
+      label: The zip
+      description: Drag the zip into this box. A report without it cannot be scored.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything you saw that the log would not know

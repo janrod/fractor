@@ -1,0 +1,133 @@
+{
+ "layout": "points (complex128 M), labels (u8 M x b); soft cases: la (f32 n*b), xbar (c16 n), v (f64 n); demap cases: z (c16 n), n0 (f64 n), la (f32 n*b, or absent), out (f64 n*b)",
+ "alphabets": {
+  "bpsk": {
+   "m": 2,
+   "b": 1,
+   "rung": 3
+  },
+  "qpsk": {
+   "m": 4,
+   "b": 2,
+   "rung": 13
+  },
+  "psk8": {
+   "m": 8,
+   "b": 3,
+   "rung": 2
+  },
+  "qam16": {
+   "m": 16,
+   "b": 4,
+   "rung": 12
+  },
+  "qam64": {
+   "m": 64,
+   "b": 6,
+   "rung": 15
+  }
+ },
+ "soft": {
+  "bpsk_soft0": {
+   "alphabet": "bpsk",
+   "n": 512
+  },
+  "bpsk_soft_prior": {
+   "alphabet": "bpsk",
+   "n": 512
+  },
+  "qpsk_soft0": {
+   "alphabet": "qpsk",
+   "n": 512
+  },
+  "qpsk_soft_prior": {
+   "alphabet": "qpsk",
+   "n": 512
+  },
+  "psk8_soft0": {
+   "alphabet": "psk8",
+   "n": 512
+  },
+  "psk8_soft_prior": {
+   "alphabet": "psk8",
+   "n": 512
+  },
+  "qam16_soft0": {
+   "alphabet": "qam16",
+   "n": 512
+  },
+  "qam16_soft_prior": {
+   "alphabet": "qam16",
+   "n": 512
+  },
+  "qam64_soft0": {
+   "alphabet": "qam64",
+   "n": 512
+  },
+  "qam64_soft1": {
+   "alphabet": "qam64",
+   "n": 512
+  },
+  "qam64_soft_prior": {
+   "alphabet": "qam64",
+   "n": 512
+  }
+ },
+ "demap": {
+  "bpsk_demap0": {
+   "alphabet": "bpsk",
+   "n": 512,
+   "has_la": true
+  },
+  "bpsk_demap_prior": {
+   "alphabet": "bpsk",
+   "n": 512,
+   "has_la": true
+  },
+  "qpsk_demap0": {
+   "alphabet": "qpsk",
+   "n": 512,
+   "has_la": true
+  },
+  "qpsk_demap_prior": {
+   "alphabet": "qpsk",
+   "n": 512,
+   "has_la": true
+  },
+  "psk8_demap0": {
+   "alphabet": "psk8",
+   "n": 512,
+   "has_la": true
+  },
+  "psk8_demap_prior": {
+   "alphabet": "psk8",
+   "n": 512,
+   "has_la": true
+  },
+  "qam16_demap0": {
+   "alphabet": "qam16",
+   "n": 512,
+   "has_la": true
+  },
+  "qam16_demap_prior": {
+   "alphabet": "qam16",
+   "n": 512,
+   "has_la": true
+  },
+  "qam64_demap0": {
+   "alphabet": "qam64",
+   "n": 512,
+   "has_la": true
+  },
+  "qam64_demap1": {
+   "alphabet": "qam64",
+   "n": 512,
+   "has_la": true
+  },
+  "qam64_demap_prior": {
+   "alphabet": "qam64",
+   "n": 512,
+   "has_la": true
+  }
+ }
+}

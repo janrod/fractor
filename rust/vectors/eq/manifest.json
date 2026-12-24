@@ -1,0 +1,95 @@
+{
+ "layout": "per case, little-endian, in order: y0, y1 (complex64, N); h0, h1 (complex64, N x L, row-major); xbar (complex64, N); v (float32, N); then the reference xhat (complex128, N) and mu (float64, N)",
+ "cases": {
+  "r3_call0": {
+   "rung": 3,
+   "n": 600,
+   "l": 6,
+   "noise_var": 0.25275882246576376,
+   "half_window": 14,
+   "block": 16,
+   "tap_lead": 0,
+   "calls_in_decode": 1
+  },
+  "r3_call0_lead1": {
+   "rung": 3,
+   "n": 600,
+   "l": 6,
+   "noise_var": 0.25275882246576376,
+   "half_window": 14,
+   "block": 16,
+   "tap_lead": 1,
+   "calls_in_decode": 1
+  },
+  "r3_call0_lead2": {
+   "rung": 3,
+   "n": 600,
+   "l": 6,
+   "noise_var": 0.25275882246576376,
+   "half_window": 14,
+   "block": 16,
+   "tap_lead": 2,
+   "calls_in_decode": 1
+  },
+  "r10_call0": {
+   "rung": 10,
+   "n": 600,
+   "l": 6,
+   "noise_var": 0.33819328062482845,
+   "half_window": 14,
+   "block": 16,
+   "tap_lead": 0,
+   "calls_in_decode": 1
+  },
+  "r12_call0": {
+   "rung": 12,
+   "n": 600,
+   "l": 6,
+   "noise_var": 0.015535958067857347,
+   "half_window": 20,
+   "block": 16,
+   "tap_lead": 0,
+   "calls_in_decode": 1
+  },
+  "r12_call0_lead1": {
+   "rung": 12,
+   "n": 600,
+   "l": 6,
+   "noise_var": 0.015535958067857347,
+   "half_window": 20,
+   "block": 16,
+   "tap_lead": 1,
+   "calls_in_decode": 1
+  },
+  "r12_call0_lead2": {
+   "rung": 12,
+   "n": 600,
+   "l": 6,
+   "noise_var": 0.015535958067857347,
+   "half_window": 20,
+   "block": 16,
+   "tap_lead": 2,
+   "calls_in_decode": 1
+  },
+  "r15_call0": {
+   "rung": 15,
+   "n": 600,
+   "l": 6,
+   "noise_var": 0.0013100179393512354,
+   "half_window": 20,
+   "block": 16,
+   "tap_lead": 0,
+   "calls_in_decode": 3
+  },
+  "r15_call2": {
+   "rung": 15,
+   "n": 600,
+   "l": 6,
+   "noise_var": 0.0013100179393512354,
+   "half_window": 20,
+   "block": 16,
+   "tap_lead": 0,
+   "calls_in_decode": 3
+  }
+ }
+}

@@ -1,0 +1,17 @@
+[package]
+name = "fractor_fec"
+version = "0.0.1"
+edition = "2021"
+description = "Fractor port, Stage 1: the normalized min-sum LDPC decoder, bit-exact against fec/bp_decoder.py"
+license-file = "../../../LICENSE"
+publish = false
+
+[dependencies]
+
+[dev-dependencies]
+serde_json = "1"
+sha2 = "0.10"
+
+[profile.release]
+# No fast-math exists in stable Rust; keep the default IEEE semantics (prd_rust_port.md §5.3).
+debug = false

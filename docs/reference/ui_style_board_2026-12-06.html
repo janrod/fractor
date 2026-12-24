@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fractor style board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=JetBrains+Mono:wght@400;600&family=Doto:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* Tokens. Light: warm white + warm greys + one accent. Dark: the same, flipped. */
+.light{--bg:#F3F0EA;--surface:#FBFAF7;--line:#D8D2C7;--rule:#1F1D1A;--muted:#8A8278;--text:#1F1D1A;--sub:#5A544C;--ok:#2F7D4F;--bad:#C2361B}
+.dark {--bg:#141311;--surface:#1D1C19;--line:#34312C;--rule:#EDE8E1;--muted:#8F877C;--text:#EDE8E1;--sub:#B7AFA4;--ok:#6CC28C;--bad:#FF6B4A}
+.orange.light{--acc:#FF4D12;--on-acc:#FFFFFF}
+.orange.dark {--acc:#FF5A24;--on-acc:#141311}
+.uv.light{--acc:#C6F432;--on-acc:#141311}
+.uv.dark {--acc:#C6F432;--on-acc:#141311}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#E6E2DB;font-family:Archivo,system-ui,sans-serif;padding:24px;color:#1F1D1A}
+h1{font:900 34px/1 Archivo;letter-spacing:-.02em;margin-bottom:6px}
+.lede{font:400 13px/1.5 'JetBrains Mono',monospace;color:#5A544C;margin-bottom:22px;max-width:900px}
+.grid{display:grid;grid-template-columns:1fr;gap:26px;max-width:1280px}
+.board{background:var(--bg);color:var(--text);border:1px solid var(--line);padding:18px;font-family:Archivo}
+.tag{font:600 11px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.hdr{display:flex;align-items:center;gap:18px;border-bottom:2px solid var(--rule);padding-bottom:10px;margin-bottom:14px}
+.logo{font:900 22px/1 Archivo;letter-spacing:-.03em}
+.logo small{display:block;font:600 8px 'JetBrains Mono';letter-spacing:.22em;color:var(--muted);margin-top:3px}
+.tabs{display:flex;gap:2px;flex:1}
+.tabs span{font:600 11px 'JetBrains Mono';letter-spacing:.08em;padding:6px 10px;color:var(--sub)}
+.tabs span.on{background:var(--text);color:var(--bg)}
+.chips{display:flex;gap:4px}
+.chip{font:600 10px 'JetBrains Mono';letter-spacing:.06em;padding:4px 7px;border:1px solid var(--line);color:var(--sub)}
+.chip.tx{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.tiles{display:grid;grid-template-columns:1fr 1.35fr 1.15fr;gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);padding:14px;min-height:320px;display:flex;flex-direction:column;min-width:0}
+.th{display:flex;justify-content:space-between;font:600 10px 'JetBrains Mono';letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:7px;margin-bottom:10px}
+.th b{color:var(--text);font-weight:600}
+.row{display:flex;align-items:center;gap:8px;font:400 12px 'JetBrains Mono';padding:5px 0;border-bottom:1px dashed var(--line)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+.dot.no{background:transparent;border:1.5px solid var(--muted)}
+.row em{margin-left:auto;font-style:normal;color:var(--muted);font-size:10px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--rule);margin-top:auto}
+.seg span{font:600 11px 'JetBrains Mono';letter-spacing:.08em;text-align:center;padding:7px 0;border-right:1px solid var(--rule)}
+.seg span:last-child{border-right:0}
+.seg span.on{background:var(--text);color:var(--bg)}
+.btn{margin-top:8px;display:flex;justify-content:space-between;align-items:center;background:var(--acc);color:var(--on-acc);font:800 15px Archivo;letter-spacing:.02em;padding:11px 12px}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--rule);font-weight:600;font-size:13px;padding:8px 12px}
+.state{font:900 40px/1 Archivo;letter-spacing:-.03em;margin:2px 0 4px}
+.state i{font-style:normal;color:var(--acc)}
+.note{font:400 11px 'JetBrains Mono';color:var(--sub);margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.kpi{padding:8px 8px 8px 0}
+.kpi+.kpi{border-left:1px solid var(--line);padding-left:10px}
+.kpi .v{font:700 26px/1.05 'JetBrains Mono';letter-spacing:-.04em}
+.kpi .v small{font-size:11px;color:var(--muted);margin-left:2px}
+.kpi .l{font:600 9px 'JetBrains Mono';letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.big{font:900 64px/0.9 Doto,'JetBrains Mono',monospace;letter-spacing:-.02em;margin:10px 0 2px}
+.big small{font:600 12px 'JetBrains Mono';color:var(--muted);letter-spacing:.06em;margin-left:6px}
+.bar{height:8px;background:var(--line);margin:8px 0 4px;position:relative}
+.bar b{position:absolute;inset:0 30% 0 0;background:var(--acc)}
+.ribbon{display:flex;gap:3px;align-items:flex-end;height:42px;margin-top:auto}
+.ribbon span{flex:1;background:var(--line)}
+.ribbon span.tx{background:var(--acc)}
+.wf{flex:1;min-height:120px;border:1px solid var(--line);background:
+  repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.035) 3px 4px),
+  linear-gradient(90deg,var(--surface) 0 7%,color-mix(in srgb,var(--acc) 35%,var(--surface)) 7% 66%,var(--surface) 66%);}
+.spec{height:46px;margin:8px 0 6px}
+.spec polyline{fill:none;stroke:var(--text);stroke-width:1.4}
+.axis{display:flex;justify-content:space-between;font:400 9px 'JetBrains Mono';color:var(--muted)}
+.foot{display:flex;justify-content:space-between;font:400 10px 'JetBrains Mono';color:var(--muted);margin-top:12px;border-top:2px solid var(--rule);padding-top:8px}
+</style>
+</head>
+<body>
+<h1>Fractor: style board</h1>
+<p class="lede">The Contact screen in four combinations: an orange or a UV-green accent, each in light (warm white and warm greys) and flipped dark. Fonts: Archivo (headings), JetBrains Mono (labels and numbers), Doto (one dot-matrix hero number). The accent is a solid block, used once per tile at most: the main button, TX, the progress and the key-downs.</p>
+<div class="grid" id="g"></div>
+<template id="t">
+<div class="board">
+  <div class="tag"></div>
+  <div class="hdr">
+    <div class="logo">FRACTOR<small>HF DATA TERMINAL</small></div>
+    <div class="tabs"><span>STATION</span><span class="on">CONTACT</span><span>OPTIONS</span><span>MESSAGES</span><span>HISTORY</span></div>
+    <div class="chips"><span class="chip">N1CALL</span><span class="chip">28.5800</span><span class="chip tx">● TX</span></div>
+  </div>
+  <div class="tiles">
+    <div class="tile">
+      <div class="th"><span><b>01</b> Ready</span><span>Check</span></div>
+      <div class="row"><span class="dot"></span>Callsign<em>N1CALL</em></div>
+      <div class="row"><span class="dot"></span>Antenna<em>dummy</em></div>
+      <div class="row"><span class="dot"></span>Dial in band<em>JA</em></div>
+      <div class="row"><span class="dot"></span>DATA mode<em>PKTUSB</em></div>
+      <div class="row"><span class="dot no"></span>PTT test<em>2 h ago</em></div>
+      <div class="seg"><span class="on">CALL</span><span>LISTEN</span><span>PAT</span></div>
+      <div class="btn">CALL JA1CALL <span>→</span></div>
+      <div class="btn ghost">STOP <span>■</span></div>
+    </div>
+    <div class="tile">
+      <div class="th"><span><b>02</b> Link</span><span>session 220</span></div>
+      <div class="state">SENDING<i>_</i></div>
+      <div class="note">connected to JA1CALL · rung 13, coherent</div>
+      <div class="kpis">
+        <div class="kpi"><div class="v">1,377<small>bps</small></div><div class="l">rate</div></div>
+        <div class="kpi"><div class="v">+12.8<small>dB</small></div><div class="l">you hear them</div></div>
+        <div class="kpi"><div class="v">+9.5<small>dB</small></div><div class="l">they hear you</div></div>
+      </div>
+      <div class="big">70<small>% ACKED · 890 / 1,268 B ON AIR</small></div>
+      <div class="bar"><b></b></div>
+      <div class="ribbon">
+        <span class="tx" style="height:40%"></span><span style="height:25%"></span><span class="tx" style="height:70%"></span><span style="height:30%"></span><span class="tx" style="height:95%"></span><span style="height:28%"></span><span class="tx" style="height:95%"></span><span style="height:30%"></span><span class="tx" style="height:60%"></span><span style="height:26%"></span>
+      </div>
+      <div class="axis" style="margin-top:4px"><span>KEY-DOWNS ▮ / WINDOWS ▯</span><span>6</span></div>
+    </div>
+    <div class="tile">
+      <div class="th"><span><b>03</b> Band</span><span>USB Audio CODEC</span></div>
+      <svg class="spec" viewBox="0 0 200 46" preserveAspectRatio="none"><polyline points="0,40 10,38 14,14 30,12 50,15 70,11 90,13 110,12 130,10 140,22 150,30 160,36 200,40"/></svg>
+      <div class="wf"></div>
+      <div class="axis" style="margin-top:4px"><span>0k</span><span>1k</span><span>2k</span><span>3k</span><span>4k</span></div>
+      <div class="kpis" style="margin-top:8px">
+        <div class="kpi"><div class="v" style="font-size:18px">-38<small>dBFS</small></div><div class="l">peak</div></div>
+        <div class="kpi"><div class="v" style="font-size:18px">2,930<small>Hz</small></div><div class="l">bw99</div></div>
+        <div class="kpi"><div class="v" style="font-size:18px">+13<small>dB</small></div><div class="l">snr</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>FRACTOR 0.1.0 · FRAME V10</span><span>JA · 28.5800 MHz · DUMMY</span></div>
+</div>
+</template>
+<script>
+const combos=[["orange","light","A · Orange, light"],["orange","dark","B · Orange, dark"],["uv","light","C · UV green, light"],["uv","dark","D · UV green, dark"]];
+const g=document.getElementById("g"),t=document.getElementById("t");
+for(const [a,m,label] of combos){const n=t.content.cloneNode(true);const b=n.querySelector(".board");b.classList.add(a,m);n.querySelector(".tag").textContent=label;g.appendChild(n);}
+</script>
+</body>
+</html>
