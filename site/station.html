@@ -8,18 +8,17 @@
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body class="tour">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-</svg>
-
 <div class="bar" id="bar"><div class="in">
-  <a class="logo" href="index.html"><i></i>Fractor</a>
+  <a class="logo" href="./"><i></i>Fractor</a>
   <nav>
-    <a href="index.html">About</a><a href="sim.html">Ladder simulator</a><a href="station.html" class="on">Station</a>
-    <a class="repo" data-path="">Source</a>
+    <a href="./#what">Overview</a><a href="./#ladder">Ladder</a><a href="./#arch">Architecture</a><a href="./#sky">On air</a>
+    <a href="./#tests">Testing</a><a href="./#par">Incumbents</a><a href="./#road">History</a>
+    <a class="mobonly" href="station.html" aria-current="page">Station</a><a class="mobonly" href="sim.html">Ladder simulator</a><a class="mobonly repo" data-path="">Source</a>
   </nav>
   <div class="end">
-    <button class="menu" aria-label="Menu" onclick="document.getElementById('bar').classList.toggle('open')"><svg class="ic" style="stroke:var(--text)"><use href="#i-menu"/></svg></button>
+    <a class="navx" href="station.html" aria-current="page">Station</a><a class="navx repo" data-path="">Source</a>
+    <a class="btn small primary" href="sim.html">Ladder simulator</a>
+    <button class="menu" aria-label="Menu" onclick="document.getElementById('bar').classList.toggle('open')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </div></div>
 
@@ -60,6 +59,13 @@
           the operator declared. A separate guard releases PTT if the station dies mid-transmission.</p></div>
     </div>
   </section>
+<footer>
+  <p><strong>Fractor</strong> is source-available under the PolyForm Noncommercial License 1.0.0. It is an amateur radio
+    project: operate it within your licence and your band plan.</p>
+  <p><a class="repo" data-path="">Source</a> · <a href="sim.html">Ladder simulator</a> · <a href="station.html">Station</a> · <a class="repo" data-path="/blob/main/docs/RESULTS.md">Results</a>
+    · <a class="repo" data-path="/blob/main/docs/ARCHITECTURE.md">Architecture</a> · <a class="repo" data-path="/blob/main/docs/devlog.md">Development log</a></p>
+  <p class="note">Every figure on this site is generated from, or cited to, a dated record in the repository.</p>
+</footer>
 </main>
 <script src="js/common.js"></script>
 <script src="js/station.js"></script>

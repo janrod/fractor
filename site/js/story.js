@@ -177,7 +177,7 @@ function renderMap() {
 
   // Equirectangular centred on 150°E, so Japan sits mid-map and both oceans show.
   const LON0 = 150;
-  let W = 0, H = 0, anim = 0, pts = [], selRx = -1, pulseF = null;
+  let W = 0, H = 0, anim = 0, pts = [], mk = {}, selRx = -1, pulseF = null;
   const fx = document.getElementById('mapFx');
   const api = { ringed: new Set(), onpick: null,
     select(rx) { selRx = rx; drawFx(); },
@@ -227,24 +227,50 @@ function renderMap() {
         ctx.closePath(); ctx.fill(); ctx.stroke(); });
     }));
     const by = agg(), home = D.home, prog = Math.min(1, (performance.now() - anim) / 1400);
-    pts = [];
-    D.receivers.forEach((r, i) => {
-      const a = by.get(i); if (!a) return;
-      const okp = a.ok > 0;
+    pts = []; mk = {};
+    const PR = W < 600 ? 7.5 : 10, rec = [];      // a recording's marker: a filled disc with a play mark
+    const order = D.receivers.map((r, i) => i).sort((p, q) => api.ringed.has(p) - api.ringed.has(q));
+    order.forEach(i => {                               // receivers with a recording last, so they draw on top
+      const r = D.receivers[i], a = by.get(i); if (!a) return;
+      const okp = a.ok > 0, ringed = api.ringed.has(i);
       if (!okp && filt.heard === 'ok') return;          // the filter hides receivers that decoded nothing
       const path = gc(home, [r.lat, r.lon]), line = path.map(([la, lo]) => proj(la, lo));
       const n = Math.max(2, Math.round(path.length * prog));
       ctx.beginPath(); let px = null;
       for (let k = 0; k < n; k++) { const [x, y] = line[k];
         if (k === 0 || Math.abs(x - px) > W / 2) ctx.moveTo(x, y); else ctx.lineTo(x, y); px = x; }
-      ctx.strokeStyle = okp ? 'rgba(208,245,49,0.35)' : 'rgba(134,144,156,0.12)'; ctx.lineWidth = okp ? 1.2 : 0.8; ctx.stroke();
+      ctx.strokeStyle = ringed ? 'rgba(208,245,49,0.6)' : okp ? 'rgba(208,245,49,0.3)' : 'rgba(134,144,156,0.12)';
+      ctx.lineWidth = ringed ? 1.5 : okp ? 1.2 : 0.8; ctx.stroke();
       const [x, y] = proj(r.lat, r.lon);
-      const rad = okp ? 2.5 + Math.min(7, Math.sqrt(a.ok) * 0.55) : 2.5;
-      if (prog >= 1) { ctx.beginPath(); ctx.arc(x, y, rad, 0, 7);
-        ctx.fillStyle = okp ? C.lime : 'rgba(134,144,156,0.5)'; ctx.fill();
-        if (api.ringed.has(i)) { ctx.beginPath(); ctx.arc(x, y, rad + 4, 0, 7); ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.3; ctx.stroke(); } }
-      pts.push({ x, y, rad: Math.max(rad + (api.ringed.has(i) ? 4 : 0), 6), r, a, i, line });
+      if (ringed) { rec.push({ x, y, mx: x, my: y, r, a, i, line }); return; }
+      const rad = okp ? 2.5 + Math.min(6, Math.sqrt(a.ok) * 0.5) : 2.5;
+      if (prog >= 1) { ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.fillStyle = okp ? C.lime : 'rgba(134,144,156,0.5)'; ctx.fill(); }
+      pts.push({ x, y, rad: Math.max(rad, 6), r, a, i, line });
     });
+    // Recordings whose markers would touch are pushed apart, each with a leader back to its receiver.
+    const [hx0, hy0] = proj(home[0], home[1]);
+    for (let it = 0; it < 60; it++) rec.forEach((p, k) => {
+      const dh = Math.hypot(p.mx - hx0, p.my - hy0), clear = PR + 9;   // the transmitter's own dot stays put
+      if (dh < clear) { const ux = dh < 0.01 ? -0.6 : (p.mx - hx0) / dh, uy = dh < 0.01 ? 0.8 : (p.my - hy0) / dh;
+        p.mx = hx0 + ux * clear; p.my = hy0 + uy * clear; }
+      rec.slice(k + 1).forEach(q => {
+      let dx = q.mx - p.mx, dy = q.my - p.my, d = Math.hypot(dx, dy); const need = 2 * PR + 4;
+      if (d >= need) return;
+      if (d < 0.01) { dx = 1; dy = 0; d = 1; }
+      const m = (need - d) / 2; p.mx -= dx / d * m; p.my -= dy / d * m; q.mx += dx / d * m; q.my += dy / d * m;
+    }); });
+    if (prog >= 1) rec.forEach(p => {
+      if (Math.hypot(p.mx - p.x, p.my - p.y) > 1) {
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.mx, p.my); ctx.strokeStyle = 'rgba(230,232,235,0.55)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, 7); ctx.fillStyle = '#E6E8EB'; ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(p.mx, p.my, PR, 0, 7); ctx.fillStyle = C.lime; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#0A0D11'; ctx.stroke();
+      const t = PR * 0.42;                             // the play triangle, nudged right to look centred
+      ctx.beginPath(); ctx.moveTo(p.mx - t * 0.7, p.my - t); ctx.lineTo(p.mx + t * 1.05, p.my); ctx.lineTo(p.mx - t * 0.7, p.my + t);
+      ctx.closePath(); ctx.fillStyle = '#0A0D11'; ctx.fill();
+    });
+    rec.forEach(p => { mk[p.i] = [p.mx, p.my]; pts.unshift({ x: p.mx, y: p.my, rad: PR + 2, r: p.r, a: p.a, i: p.i, line: p.line, rec: true }); });
     const [hx, hy] = proj(home[0], home[1]);
     ctx.beginPath(); ctx.arc(hx, hy, 5, 0, 7); ctx.fillStyle = C.blue; ctx.fill();
     ctx.font = '600 12px Manrope, sans-serif'; ctx.fillStyle = C.blue; ctx.fillText('Transmitter, Tokyo', hx + 9, hy + 4);
@@ -259,11 +285,11 @@ function renderMap() {
     ctx.beginPath(); let px = null;
     line.forEach(([x, y], k) => { if (k === 0 || Math.abs(x - px) > W / 2) ctx.moveTo(x, y); else ctx.lineTo(x, y); px = x; });
     ctx.strokeStyle = C.lime; ctx.lineWidth = 2; ctx.stroke();
-    const [x, y] = proj(r.lat, r.lon);
-    ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.strokeStyle = C.lime; ctx.lineWidth = 2; ctx.stroke();
+    const [x, y] = mk[selRx] || proj(r.lat, r.lon), PR = W < 600 ? 7.5 : 10;
+    ctx.beginPath(); ctx.arc(x, y, PR + 4, 0, 7); ctx.strokeStyle = '#E6E8EB'; ctx.lineWidth = 2; ctx.stroke();
     ctx.font = '600 12px Manrope, sans-serif'; ctx.fillStyle = '#E6E8EB';
     const lab = `${r.place}, ${r.km.toLocaleString()} km`, tw = ctx.measureText(lab).width;
-    ctx.fillText(lab, x + 14 + tw > f.w ? x - 14 - tw : x + 14, y + 4);
+    ctx.fillText(lab, x + PR + 8 + tw > f.w ? x - PR - 8 - tw : x + PR + 8, y + 4);
     if (pulseF !== null) {          // the signal's way out: a dot running the path once a second
       const ph = (pulseF * 28) % 1, k = Math.min(line.length - 1, Math.floor(ph * line.length)), [qx, qy] = line[k];
       const g = ctx.createRadialGradient(qx, qy, 0, qx, qy, 10);
@@ -272,7 +298,10 @@ function renderMap() {
     }
   }
   function near(mx, my) {           // a point under the pointer, else a ringed receiver's path within 6 px
-    const p = pts.find(q => Math.hypot(q.x - mx, q.y - my) < q.rad + 3);
+    const hit = q => Math.hypot(q.x - mx, q.y - my);
+    const m = pts.filter(q => q.rec && hit(q) < q.rad + 3).sort((p, q) => hit(p) - hit(q))[0];
+    if (m) return m;
+    const p = pts.filter(q => !q.rec && hit(q) < q.rad + 3).sort((p, q) => hit(p) - hit(q))[0];
     if (p) return p;
     let best = null, bd = 6;
     pts.filter(q => api.ringed.has(q.i)).forEach(q => {

@@ -47,7 +47,8 @@ img { max-width: 100%; display: block; }
              background: rgba(11,13,16,0.98); border-bottom: 1px solid var(--border); }
   .bar nav a { padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 1rem; }
   .bar nav a:last-child { border-bottom: 0; }
-  .bar.open nav { display: flex; }
+  .bar.open { background: rgb(11,13,16); backdrop-filter: none; }
+  .bar.open nav { display: flex; background: rgb(11,13,16); }
 }
 
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 7px; border: 1px solid var(--border-active);
@@ -237,7 +238,6 @@ footer a { color: var(--sub); }
 
 /* ---------- simulator ---------- */
 body.sim { overflow-x: hidden; }
-body.sim .bar .in { max-width: 1680px; }
 .simhead { max-width: 1680px; margin: 0 auto; padding: 26px 14px 6px; display: flex; gap: 24px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
 .simhead h1 { font-size: 1.6rem; letter-spacing: -0.01em; margin: 0 0 6px; }
 .simhead p { margin: 0; color: var(--sub); max-width: 62ch; font-size: 0.95rem; }
@@ -370,5 +370,8 @@ canvas.fill { width: 100%; display: block; border-radius: 6px; background: #080A
 }
 .bar .navx { color: var(--sub); text-decoration: none; font-size: 0.9rem; margin-right: 6px; }
 .bar .navx:hover { color: var(--text); }
+.bar a[aria-current="page"]:not(.btn) { color: var(--text); }
+.bar .navx[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--lime); padding-bottom: 3px; }
+.bar .btn[aria-current="page"] { pointer-events: none; }
 .bar nav .mobonly { display: none; }
 @media (max-width: 940px) { .bar nav .mobonly { display: block; } .bar .navx { display: none; } }

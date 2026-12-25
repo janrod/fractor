@@ -8,17 +8,25 @@
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body class="sim">
-<div class="bar"><div class="in">
-  <a class="logo" href="index.html"><i></i>Fractor</a>
-  <div class="end" style="gap:20px;font-size:0.9rem"><span class="hint" id="loadNote">loading…</span>
-    <a href="index.html" style="color:var(--sub);text-decoration:none">About</a><a href="station.html" style="color:var(--sub);text-decoration:none">Station</a><a class="repo" data-path="" style="color:var(--sub);text-decoration:none">Source</a></div>
+<div class="bar" id="bar"><div class="in">
+  <a class="logo" href="./"><i></i>Fractor</a>
+  <nav>
+    <a href="./#what">Overview</a><a href="./#ladder">Ladder</a><a href="./#arch">Architecture</a><a href="./#sky">On air</a>
+    <a href="./#tests">Testing</a><a href="./#par">Incumbents</a><a href="./#road">History</a>
+    <a class="mobonly" href="station.html">Station</a><a class="mobonly" href="sim.html" aria-current="page">Ladder simulator</a><a class="mobonly repo" data-path="">Source</a>
+  </nav>
+  <div class="end">
+    <a class="navx" href="station.html">Station</a><a class="navx repo" data-path="">Source</a>
+    <a class="btn small primary" href="sim.html" aria-current="page">Ladder simulator</a>
+    <button class="menu" aria-label="Menu" onclick="document.getElementById('bar').classList.toggle('open')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
 </div></div>
 
 <div class="simhead">
   <div>
     <h1>Ladder simulator</h1>
     <p>Set a path and watch the shipped rate selector pick a rung. Hear that rung's real waveform through the noise and fading
-      you chose, then run a session on it.</p>
+      you chose, then run a session on it. <span class="hint" id="loadNote">Loading…</span></p>
   </div>
   <div class="presets" id="presets"><span class="lead">Try</span></div>
 </div>
@@ -127,6 +135,15 @@
       </div>
     </div>
   </div>
+</div>
+<div class="wrap">
+<footer>
+  <p><strong>Fractor</strong> is source-available under the PolyForm Noncommercial License 1.0.0. It is an amateur radio
+    project: operate it within your licence and your band plan.</p>
+  <p><a class="repo" data-path="">Source</a> · <a href="sim.html">Ladder simulator</a> · <a href="station.html">Station</a> · <a class="repo" data-path="/blob/main/docs/RESULTS.md">Results</a>
+    · <a class="repo" data-path="/blob/main/docs/ARCHITECTURE.md">Architecture</a> · <a class="repo" data-path="/blob/main/docs/devlog.md">Development log</a></p>
+  <p class="note">Every figure on this site is generated from, or cited to, a dated record in the repository.</p>
+</footer>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M9 7.5v9l7.5-4.5z"/></symbol>

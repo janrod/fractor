@@ -174,3 +174,23 @@ def test_kiwisdr_clips_stay_clear_of_the_cw_id_and_name_only_places():
         for part in rx.split("_"):                    # the directory's callsign or operator's name
             if part.lower() not in c["place"].lower().replace(" ", "") and not re.fullmatch(r"\d+(km)?", part):
                 assert not re.search(rf"(?i)\b{re.escape(part)}\b", text), (rx, part)
+
+
+def test_every_page_carries_the_same_top_bar():
+    """One menu on every page: only the current page's aria-current mark differs."""
+    bars = {}
+    for page in SITE.glob("*.html"):
+        found = re.findall(r'<div class="bar".*?</div></div>', page.read_text(), flags=re.S)
+        assert len(found) == 1, page.name
+        bars[page.name] = found[0]
+    assert {"index.html", "sim.html", "station.html"} <= set(bars)
+    plain = {n: b.replace(' aria-current="page"', "") for n, b in bars.items()}
+    assert len(set(plain.values())) == 1, sorted(plain)
+    for name, own in (("sim.html", 'href="sim.html"'), ("station.html", 'href="station.html"')):
+        assert f'{own} aria-current="page"' in bars[name], name
+
+
+def test_every_page_carries_the_same_footer():
+    feet = {p.name: re.findall(r"<footer>.*?</footer>", p.read_text(), flags=re.S) for p in SITE.glob("*.html")}
+    assert all(len(f) == 1 for f in feet.values()), feet.keys()
+    assert len({f[0] for f in feet.values()}) == 1
