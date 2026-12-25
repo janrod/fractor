@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fractor: an HF data protocol for radio amateurs</title>
+<meta name="description" content="Fractor is a source-available HF data protocol: a single-carrier turbo-equalized waveform, a 15-rung adaptive ladder from 3 bps to 6750 bps, and an ARQ link layer that copies the incumbents.">
+<meta name="theme-color" content="#0B0D10">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12c1.7-4.5 3.3-4.5 5 0s3.3 4.5 5 0 3.3-4.5 5 0 3.3 4.5 5 0"/></symbol>
+  <symbol id="i-ladder" viewBox="0 0 24 24"><path d="M4 20v-3M9 20v-7M14 20V9M19 20V4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5L12 21l9-4.5"/></symbol>
+  <symbol id="i-air" viewBox="0 0 24 24"><path d="M12 11v10M9 21h6M12 11l-2.5 10M12 11l2.5 10"/><circle cx="12" cy="9.5" r="1.2"/><path d="M8.6 6.2a4.8 4.8 0 0 1 6.8 0M6.2 3.8a8.2 8.2 0 0 1 11.6 0"/></symbol>
+  <symbol id="i-scope" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M6 14l2.5-4 3 6 3-7 3.5 5"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7l-2.5 6h5zM19 7l-2.5 6h5z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M9 7.5v9l7.5-4.5z"/></symbol>
+</svg>
+
+<div class="bar" id="bar"><div class="in">
+  <a class="logo" href="./"><i></i>Fractor</a>
+  <nav>
+    <a href="./#what">Overview</a><a href="./#ladder">Ladder</a><a href="./#arch">Architecture</a><a href="./#sky">On air</a>
+    <a href="./#tests">Testing</a><a href="./#par">Incumbents</a><a href="./#road">History</a>
+    <a class="mobonly" href="station.html">Station</a><a class="mobonly" href="sim.html">Ladder simulator</a><a class="mobonly repo" data-path="">Source</a>
+  </nav>
+  <div class="end">
+    <a class="navx" href="station.html">Station</a><a class="navx repo" data-path="">Source</a>
+    <a class="btn small primary" href="sim.html">Ladder simulator</a>
+    <button class="menu" aria-label="Menu" onclick="document.getElementById('bar').classList.toggle('open')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</div></div>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="name">Free Rate-Adaptive Coded Teleprinting Over Radio</div>
+        <h1>HF data, from the noise floor up.</h1>
+        <p class="lead">A data protocol for radio amateurs that runs on a sound card and an SSB transceiver. One carrier,
+          turbo-equalized, adapts across fifteen rungs as the path changes.</p>
+        <div class="acts">
+          <a class="btn primary" href="sim.html">Open the ladder simulator</a>
+          <a class="btn" href="station.html">Tour the station</a>
+          <a class="btn repo" data-path="">Source code</a>
+        </div>
+      </div>
+      <dl class="spec">
+        <div><dt>Rate</dt><dd><span class="mono">3</span> to <span class="mono">6750</span> bps, fifteen rungs</dd></div>
+        <div><dt>Range</dt><dd><span class="mono">−22.7</span> to <span class="mono">+23.7</span> dB SNR in 4 kHz</dd></div>
+        <div><dt>Emission</dt><dd>inside 2.8 kHz at −26 dB, measured through the amplifier</dd></div>
+        <div><dt>Runs on</dt><dd>macOS and Linux, Hamlib rig control, any sound card</dd></div>
+        <div><dt>Status</dt><dd>alpha: two-way on the bench, one-way over the ionosphere</dd></div>
+        <div><dt>Licence</dt><dd>PolyForm Noncommercial 1.0.0, source available</dd></div>
+      </dl>
+    </div>
+
+    <figure class="wf" id="kiwi">
+      <div class="frame">
+        <img src="img/clips/newzealand.webp" width="1600" height="360"
+             alt="Waterfall of three Fractor bursts recorded by a KiwiSDR receiver in New Zealand, with selective fading across the band">
+        <span class="lab" style="left:9.7%">Rung 13<span class="mod"> · QPSK</span></span>
+        <span class="lab" style="left:59.7%">Rung 2<span class="mod"> · 8-PSK</span></span>
+        <span class="lab" style="left:74%">Rung 11<span class="mod"> · QPSK</span></span>
+        <span class="ax" style="top:10.5%">3 kHz</span><span class="ax" style="top:36.8%">2</span>
+        <span class="ax" style="top:63.2%">1</span><span class="ax" style="top:89.5%">0</span>
+        <i class="head" id="kiwiHead"></i>
+      </div>
+      <figcaption>
+        <button class="btn small" id="kiwiPlay"><svg class="ic" style="width:16px;height:16px"><use href="#i-play"/></svg>Listen</button>
+        <p>Three Fractor bursts as a public KiwiSDR in New Zealand's North Island heard them, 9,212 km from the transmitter near Tokyo:
+          20 m, 100 W, 2026-11-07. All three decoded bit-exact. The blotches are the ionosphere fading the signal across
+          the band; the receiver's equalizer undoes them. <span class="ev ev-real">real-HF</span></p>
+      </figcaption>
+    </figure>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="what">
+  <div class="sh"><svg class="ic"><use href="#i-wave"/></svg><span class="n">01</span>Overview</div>
+  <h2>A waveform designed from scratch, under a link layer that follows the incumbents.</h2>
+  <div class="grid g3 col3" style="margin-top:26px">
+    <div><h3>One carrier, not OFDM</h3>
+      <p>A single 2000-baud carrier through a turbo equalizer, which trades beliefs with an LDPC decoder until both agree.
+        Multipath echoes are recombined instead of falling between subcarriers.</p></div>
+    <div><h3>A second family for the deep end</h3>
+      <p>Eight coherent rungs from BPSK to 64-QAM, and seven non-coherent M-FSK rungs for paths where phase tracking fails.
+        The receiver commands the rung from measured error rates.</p></div>
+    <div><h3>A link layer that is not new</h3>
+      <p>Burst turns, selective repeat, and a TNC that Winlink clients already speak. Where Fractor departs from PACTOR,
+        VARA, ARDOP or Mercury, a measurement has to justify it.</p></div>
+  </div>
+  <p class="note" style="margin-top:18px">Every number on this site carries the evidence it rests on:
+    <span class="ev">sim</span> <span class="ev">passband-sim</span> <span class="ev ev-stack">stack-sim</span>
+    <span class="ev ev-bench">RF-bench</span> <span class="ev ev-real">real-HF</span>, explained under <a href="#tests">Testing</a>.</p>
+</section>
+
+<section id="ladder">
+  <div class="sh"><svg class="ic"><use href="#i-ladder"/></svg><span class="n">02</span>The ladder</div>
+  <h2>Fifteen rungs from 3 bps to 6750 bps.</h2>
+  <p>Each rung's floor is the SNR in 4 kHz above which it loses at most one frame in ten. Select a rung to hear one frame
+    of it, from the station's own modulator.</p>
+  <div class="ladder" id="ladderList">
+    <div class="rung hdr"><span>Rung</span><span style="text-align:left">Modulation and code rate</span><span>Rate</span><span>Floor</span><span></span></div>
+  </div>
+  <div class="legend"><span><i style="background:#1FD1FF"></i>Coherent: PSK and QAM, turbo-equalized</span>
+    <span><i style="background:#FF9F1C"></i>Robust: M-FSK, non-coherent</span>
+    <span>⊘ Needs a calibrated transmitter, the default</span></div>
+  <p class="note" style="margin-top:12px">Coherent floors on the station's receive chain <span class="ev">passband-sim</span>, robust floors on
+    the fading survey <span class="ev">sim</span>. Rung numbers record the order rungs were added, not their speed.</p>
+</section>
+
+<section id="arch">
+  <div class="sh"><svg class="ic"><use href="#i-layers"/></svg><span class="n">03</span>Architecture</div>
+  <h2>The stack, from the operator down to the waveform.</h2>
+  <p>Layers marked <span class="kindi">Fractor design</span> are the project's own. The others follow the named
+    incumbents' published designs closely, changed only where a measurement justified it.</p>
+  <div class="stack" id="stack"></div>
+</section>
+
+<section id="sky">
+  <div class="sh"><svg class="ic"><use href="#i-air"/></svg><span class="n">04</span>On air</div>
+  <h2>Tested over the ionosphere on receivers anyone can use.</h2>
+  <div class="grid g2" style="align-items:start;gap:40px">
+    <div>
+      <p>Before any two-station contact, the waveform was tested over real paths. The transmitter keyed into one vertical
+        antenna near Tokyo, and public <strong>KiwiSDR</strong> web receivers, run by volunteers worldwide, recorded each
+        frame. The station's own receiver decoded every capture offline, and the whole set is decoded again whenever the
+        receiver changes.</p>
+      <p id="skyLine"></p>
+    </div>
+    <div>
+      <p>On 2026-09-21, twelve frames at 80 W on 20 m came back bit-exact from receivers up to 8294 km away, within about
+        2 dB of the simulated floors. On 2026-11-07, at 100 W, seven rungs decoded on air for the first time, as far as
+        New Zealand.</p>
+      <p>The recordings also showed how fast a path changes: one fell 6.9 dB in 54 minutes while another rose 2.5 dB.
+        The rate controller has to follow a ceiling that moves within the hour.</p>
+    </div>
+  </div>
+  <h3 class="airh">Listen where it was heard</h3>
+  <p class="note">Pick a recording above, or press a play marker on the map. Each is that receiver's own audio, cut from the
+    2026-11-07 captures, with the rungs it decoded bit-exact marked where they were keyed.</p>
+  <div class="clips" id="clips" role="tablist" aria-label="Recordings"></div>
+  <div class="mapctl" id="mapCtl"><span class="lead">Show</span></div>
+  <div class="mapbox"><canvas id="mapCv"></canvas><canvas id="mapFx" aria-hidden="true"></canvas><div class="maptip" id="mapTip"></div></div>
+  <figure class="wf clipwf" id="clipFig">
+    <div class="frame">
+      <img id="clipImg" width="1200" height="300" alt="">
+      <div id="clipLabs"></div>
+      <span class="ax" style="top:10.5%">3 kHz</span><span class="ax" style="top:36.8%">2</span>
+      <span class="ax" style="top:63.2%">1</span><span class="ax" style="top:89.5%">0</span>
+      <i class="head" id="clipHead"></i>
+    </div>
+    <figcaption>
+      <button class="btn small" id="clipPlay"><svg class="ic" style="width:16px;height:16px"><use href="#i-play"/></svg>Listen</button>
+      <p id="clipCap"></p>
+    </figcaption>
+  </figure>
+  <p class="note" style="margin-top:14px"><span class="ev ev-real">real-HF</span> one-way decodes, one receiver per point, labelled by place.
+    A point's size grows with the frames it decoded. Map data: Natural Earth.</p>
+</section>
+
+<section id="tests">
+  <div class="sh"><svg class="ic"><use href="#i-scope"/></svg><span class="n">05</span>Testing</div>
+  <h2>Six kinds of evidence, each closer to the air than the last.</h2>
+  <p>A simulation result never reads as an on-air one. Every change names, before it is measured, the result that would
+    prove it wrong.</p>
+  <div class="evl">
+    <div><b>sim</b><span>The waveform alone through a Watterson fading model, checked against closed-form limits.</span></div>
+    <div><b>passband-sim</b><span>The station's real receive chain, acquisition included, on simulated audio.</span></div>
+    <div><b style="color:var(--blue)">stack-sim</b><span>Two whole stations, unchanged, through a simulated medium. Deterministic, so two versions can be compared decision by decision.</span></div>
+    <div><b>sound-card</b><span>Through real audio hardware and its clocks.</span></div>
+    <div><b style="color:var(--yellow)">RF-bench</b><span>Two transceivers on two computers into dummy loads, a spectrum receiver watching the emission.</span></div>
+    <div><b style="color:var(--lime)">real-HF</b><span>Over the ionosphere, recorded on KiwiSDRs worldwide.</span></div>
+  </div>
+  <p style="margin-top:24px">On the bench, two stations have delivered 200 kB both ways bit-exact, and Winlink's Pat client has exchanged
+    mail over the radios through Fractor's TNC <span class="ev ev-bench">RF-bench</span>. A separate guard process un-keys the
+    transmitter if the station dies, in 0.27 s after a <code>kill -9</code>.</p>
+  <div class="wrongs">
+    <h3>Three things that were wrong</h3>
+    <div class="grid g3 col3">
+      <div><p><strong>A correlator called a frame absent that decoded bit-exact.</strong> Since then the receiver is the
+        gate: to ask whether a frame arrived, run the decode.</p></div>
+      <div><p><strong>The −30 dB rungs were a bound, not a mode.</strong> They assumed perfect synchronisation and were
+        deleted. The deepest rung shipped decodes at −22.7 dB with its own acquisition.</p></div>
+      <div><p><strong>A static-path price held in simulation and failed on real rigs.</strong> A real transmitter's
+        drift looked like fading to the test, so it was never merged.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="par">
+  <div class="sh"><svg class="ic"><use href="#i-scale"/></svg><span class="n">06</span>Incumbents</div>
+  <h2>Against PACTOR-4 and VARA HF.</h2>
+  <p>Whole sessions on the channels and SNRs of the Winlink/N5TW IONOS study (Take Three), counted in delivered on-air
+    bytes. Fractor's sessions are <span class="ev ev-stack">stack-sim</span>, 2026-12-08; the incumbents' were measured on
+    their real modems. No Fractor session has crossed a real HF path yet.</p>
+  <div class="grid g2" style="align-items:start;gap:40px">
+    <div class="scroll-x"><table class="t" id="parTable"></table></div>
+    <div>
+      <p><strong>Where the gap is.</strong> At 30 dB in white noise rung 15 flies, and its steady state reads 0.99×
+        PACTOR-4 <span class="ev ev-stack">stack-sim</span>. A whole 60 kB session reads 0.64×, because the top rung
+        starts 46 s in. At 20–25 dB rung 0 is the top, at 0.61×: parity there needs a faster rung.</p>
+      <p><strong>The deep end.</strong> PACTOR-4's −20 dB is a figure for holding sync. Its slowest data level needs
+        about −14 to −16 dB in 4 kHz. Fractor's deepest data rung carries 28 bps to −14.4 dB.</p>
+    </div>
+  </div>
+</section>
+
+<section id="road">
+  <div class="sh"><svg class="ic"><use href="#i-clock"/></svg><span class="n">07</span>History</div>
+  <h2>From a channel model to the air, August to December 2026.</h2>
+  <p>The first days built a fading simulator, then the modem. A week in, frames were crossing real hardware.</p>
+  <div class="photos">
+    <figure><a href="img/bench_2026-08-20_pi_digirig.webp"><img src="img/bench_2026-08-20_pi_digirig.webp" loading="lazy" alt="Two Raspberry Pis and two Digirig sound-card interfaces wired back to back"></a>
+      <figcaption><span class="mono">2026-08-20</span>Two Raspberry Pis and two Digirig interfaces: the first frames between independent clocks.</figcaption></figure>
+    <figure><a href="img/bench_2026-08-22_hackrf.webp"><img src="img/bench_2026-08-22_hackrf.webp" loading="lazy" alt="A HackRF with a PortaPack handheld screen"></a>
+      <figcaption><span class="mono">2026-08-22</span>A HackRF and PortaPack, one end of the first radiated link.</figcaption></figure>
+    <figure><a href="img/bench_2026-08-22_shared_clock.webp"><img src="img/bench_2026-08-22_shared_clock.webp" loading="lazy" alt="A handheld oscilloscope and signal generator producing a 10 MHz reference"></a>
+      <figcaption><span class="mono">2026-08-22</span>One 10 MHz reference for both radios, to tell clock drift from the modem's own errors.</figcaption></figure>
+    <figure><a href="img/bench_2026-08-23_first_hf.webp"><img src="img/bench_2026-08-23_first_hf.webp" loading="lazy" alt="A Lab599 TX-500 transceiver and an SDRplay receiver on a desk"></a>
+      <figcaption><span class="mono">2026-08-23</span>A TX-500 and an SDRplay: the first frames through a real HF transmitter.</figcaption></figure>
+  </div>
+  <div class="tl"><div class="tl-track" id="tlTrack"></div>
+    <div class="card tl-card" id="tlCard"></div>
+    <div class="tl-nav"><button class="btn small" id="tlPrev">Earlier</button><button class="btn small" id="tlNext">Later</button></div>
+  </div>
+</section>
+
+<footer>
+  <p><strong>Fractor</strong> is source-available under the PolyForm Noncommercial License 1.0.0. It is an amateur radio
+    project: operate it within your licence and your band plan.</p>
+  <p><a class="repo" data-path="">Source</a> · <a href="sim.html">Ladder simulator</a> · <a href="station.html">Station</a> · <a class="repo" data-path="/blob/main/docs/RESULTS.md">Results</a>
+    · <a class="repo" data-path="/blob/main/docs/ARCHITECTURE.md">Architecture</a> · <a class="repo" data-path="/blob/main/docs/devlog.md">Development log</a></p>
+  <p class="note">Every figure on this site is generated from, or cited to, a dated record in the repository.</p>
+</footer>
+</main>
+<script src="js/common.js"></script>
+<script src="js/story.js"></script>
+</body>
+</html>
